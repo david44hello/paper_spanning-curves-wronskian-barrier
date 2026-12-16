@@ -1,0 +1,1640 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,enumitem}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{claim}{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\dlog}{\operatorname{dlog}}
+\newcommand{\Sym}{\operatorname{Sym}}
+
+\title[Spanning Curves Break the Wronskian Barrier]{Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 15, 2026. This version: December 16, 2026.}
+\subjclass[2020]{Primary 14H45, 14H50; Secondary 11D41, 14G05, 14H30}
+\keywords{spanning curves, logarithmic Wronskian, logarithmic jet differentials, sum hyperplane, function-field abc, geometric rigidity, equivariant covers}
+
+\begin{document}
+
+\begin{abstract}
+Fix $n \ge 2$ and nonzero sections $f_0, \dots, f_n$ of a degree-$d$ ($d > 0$) line bundle on a smooth projective curve $C$ in characteristic zero, summing to zero without common zeros and spanning dimension $n$, whose zero loci comprise $b$ distinct points with $\chi := 2g(C) - 2 + b$. The divided logarithmic Wronskian gives $d \le \binom{n}{2}\chi$, while Browkin--Brzezi\'nski curves reach $(2n-3)\chi$. No universal regular logarithmic jet differential beats $\binom{n}{2}$: at equality the space is one-dimensional for jet order $k \ge n - 1$ (spanned by powers of the divided Wronskian) and zero for $k < n - 1$, and the full constant-subspace Wronskian relaxation still saturates at $\binom{n}{2}\chi$. Globally, curve geometry breaks $\binom{n}{2}$ in six regimes (moving families at $\binom{n-1}{2}\chi$, three marks in any genus, rank-$\le 2$ five-term circuits, four rational marks via exact computation, symmetry, and equivariant covers) and reduces five rational and four elliptic marks to finite algebra. Key steps of the proofs are verified in Lean 4.\footnotemark[1]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{We verify key steps of the proofs in Lean 4, checked with lake comparator using nanoda 0.4.32. We verify the bound of Theorem 2 on the projective line and its sharp examples, together with Theorem 2.4 of Lebl and Peters that the bound uses. Assuming the Wronskian bounds (2.1), we verify the bounds of Theorem 3(1) for three marks and of Theorem 4 for multiplicative rank at most two, and the degree ranges of Theorem 6. In genus 0 we also verify (2.1), so there the bounds of Theorems 3(1) and 4 and the range of Theorem 6(1) need no further input. We also verify that the five-term model of Theorem 1(3) meets every bound (2.1). Lean source: \url{https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23/lean}}\setcounter{footnote}{1}
+
+\section{Introduction}\label{sec:intro}
+
+Work over an algebraically closed field $k$ of characteristic zero, and fix $n \ge 2$. Let $C$ be a smooth integral projective curve of genus $g = g(C)$, and let $L$ be a line bundle on $C$ of degree $d > 0$. Consider $n + 1$ nonzero sections $f_0, \dots, f_n \in H^0(C, L)$ with no common zero satisfying
+\[
+  f_0 + f_1 + \dots + f_n = 0.
+\]
+Call the tuple \emph{nondegenerate} if no nonempty proper subsum vanishes identically. Call it a \emph{circuit} if $f_0, \dots, f_n$ span an $n$-dimensional subspace of $H^0(C, L)$, so the sum relation is unique up to scale.
+
+Write $B \subset C$ for the reduced union of the zero divisors of $f_0, \dots, f_n$, call the points of $B$ \emph{marks}, set $b := |B|$, and put
+\[
+  \chi := 2g(C) - 2 + b, \qquad c_n := \binom{n}{2}.
+\]
+The sections define a morphism $C \to X \subset \PP^n$ into the sum hyperplane
+\[
+  X := \{X_0 + X_1 + \dots + X_n = 0\} \simeq \PP^{n-1}, \qquad
+  D := \bigcup_{i=0}^n \{X_i = 0\}.
+\]
+Here $D$ is a strict normal crossings divisor, and the image spans $X$ if and only if the tuple is a circuit.
+
+The divided logarithmic Wronskian~\cite{BM86,Vol85} yields the classical universal bound
+\begin{equation}\label{eq:intro-wronskian}
+  d \le c_n \chi.
+\end{equation}
+For $n = 2$ this is the sharp Mason--Stothers function-field $abc$ theorem~\cite{Sto81,Mas84}, $d \le \chi$. For $n = 3$ (four terms), the quadratic bound $c_3 = 3$ still matches the linear ratio $2n - 3 = 3$ attained by the rational Browkin--Brzezi\'nski curves~\cite{BB94,Gr26} (see also~\cite{Zan93}). Thus $n = 4$ (five terms) is the first genuine battleground, where the Wronskian ceiling $c_n = \binom{n}{2}$ pulls away from $2n - 3$:
+\[
+  n = 4:\quad 5\chi \text{ vs.\ } 6\chi, \qquad\qquad
+  n = 5:\quad 7\chi \text{ vs.\ } 10\chi.
+\]
+
+\begin{figure}[t!]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{newdark}{RGB}{14,88,46}
+  \definecolor{priorpale}{RGB}{204,236,214}
+  \definecolor{opengray}{RGB}{234,237,242}
+  \definecolor{openborder}{RGB}{120,128,142}
+  \definecolor{barred}{RGB}{184,36,36}
+  \definecolor{softred}{RGB}{246,216,216}
+  \definecolor{navy}{RGB}{24,68,122}
+
+  \fill[priorpale] (0.50, 12.92) rectangle (0.82, 13.16);
+  \draw[newdark!75] (0.50, 12.92) rectangle (0.82, 13.16);
+  \node[anchor=west, font=\fontsize{6.2}{7.0}\selectfont] at (0.90, 13.04) {Unexcluded prior ($d/\chi \le 6$)};
+
+  \fill[softred] (5.55, 12.92) rectangle (5.87, 13.16);
+  \fill[pattern=north east lines, pattern color=barred!55] (5.55, 12.92) rectangle (5.87, 13.16);
+  \draw[barred!70] (5.55, 12.92) rectangle (5.87, 13.16);
+  \node[anchor=west, font=\fontsize{6.2}{7.0}\selectfont] at (5.95, 13.04) {Excluded prior ($d/\chi > 6$)};
+
+  \fill[barred!82] (10.35, 12.92) rectangle (10.67, 13.16);
+  \draw[barred!95!black, thick] (10.35, 12.92) rectangle (10.67, 13.16);
+  \node[anchor=west, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=barred!90!black] at (10.75, 13.04) {Newly ruled out here};
+
+  \begin{scope}[yshift=6.68cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 5.56) {(a) Prior results for five-term circuits ($n = 4$): universal Wronskian ceiling $d/\chi \le 6$};
+
+    \fill[softred!85] (12.60, 0.72) rectangle (14.45, 4.80);
+    \fill[pattern=north east lines, pattern color=barred!45] (12.60, 0.72) rectangle (14.45, 4.80);
+    \draw[barred, very thick] (12.60, 0.72) -- (12.60, 4.80);
+    \node[anchor=south, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=barred!90!black] at (13.52, 4.86) {Prior ($>6$)};
+    \node[anchor=south, font=\fontsize{5.9}{6.6}\selectfont, text=newdark] at (10.30, 4.86) {Linear ratio ($5$)};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 4.40) {Three marks, any genus};
+    \fill[priorpale] (4.55, 4.18) rectangle (12.60, 4.62);
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 3.74) {Mult.\ rank $\le 2$, any $(g,b)$};
+    \fill[priorpale] (4.55, 3.52) rectangle (12.60, 3.96);
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 3.08) {Four marks on $\PP^1$ (image norm.)};
+    \fill[priorpale] (4.55, 2.86) rectangle (12.60, 3.30);
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 2.42) {Five marks on $\PP^1$, tuple $|\Aut|\ge 3$};
+    \fill[priorpale] (4.55, 2.20) rectangle (12.60, 2.64);
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 1.76) {Equiv.\ modular / abelian cover};
+    \fill[priorpale] (4.55, 1.54) rectangle (12.60, 1.98);
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 1.10) {Moving family of images};
+    \fill[priorpale] (4.55, 0.88) rectangle (12.60, 1.32);
+
+    \draw[newdark, densely dotted, thick] (10.30, 0.72) -- (10.30, 4.80);
+    \draw[barred, very thick] (12.60, 0.72) -- (12.60, 4.80);
+
+    \draw[thick] (4.55, 0.72) -- (14.45, 0.72);
+    \draw[thick] (4.55, 0.72) -- (4.55, 4.80);
+    \foreach \val/\xpos in {3/5.70, 4/8.00, 4.5/9.15, 5/10.30, 6/12.60} {
+      \draw (\xpos, 0.72) -- (\xpos, 0.60);
+      \node[anchor=north, font=\fontsize{6.2}{7.0}\selectfont] at (\xpos, 0.56) {$\val$};
+    }
+    \node[anchor=north, font=\fontsize{6.4}{7.1}\selectfont] at (9.50, 0.24) {Degree-to-Euler-characteristic ratio $d/\chi$ (universal Wronskian ceiling $c_4 = 6$)};
+  \end{scope}
+
+  \begin{scope}[yshift=0.00cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 5.56) {(b) This paper: global curve geometry collapses the open band above the proved bounds};
+
+    \fill[softred!85] (12.60, 0.72) rectangle (14.45, 4.80);
+    \fill[pattern=north east lines, pattern color=barred!45] (12.60, 0.72) rectangle (14.45, 4.80);
+    \draw[barred, very thick] (12.60, 0.72) -- (12.60, 4.80);
+    \draw[newdark, densely dotted, thick] (10.30, 0.72) -- (10.30, 4.80);
+    \node[anchor=south, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=barred!90!black] at (13.52, 4.86) {Prior ($>6$)};
+    \node[anchor=south, font=\fontsize{5.9}{6.6}\selectfont\bfseries, text=newdark] at (10.30, 4.86) {Linear ratio ($5$)};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 4.40) {Three marks, any genus};
+    \fill[priorpale] (4.55, 4.18) rectangle (10.30, 4.62);
+    \fill[barred!82] (10.30, 4.18) rectangle (12.60, 4.62);
+    \draw[barred!95!black, thick] (10.30, 4.18) rectangle (12.60, 4.62);
+    \draw[newdark, very thick] (10.30, 4.14) -- (10.30, 4.66);
+    \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white] at (11.45, 4.40) {Ruled out (\S\ref*{sec:three-genus})};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 3.74) {Mult.\ rank $\le 2$, any $(g,b)$};
+    \fill[priorpale] (4.55, 3.52) rectangle (10.30, 3.96);
+    \fill[barred!82] (10.30, 3.52) rectangle (12.60, 3.96);
+    \draw[barred!95!black, thick] (10.30, 3.52) rectangle (12.60, 3.96);
+    \draw[newdark, very thick] (10.30, 3.48) -- (10.30, 4.00);
+    \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white] at (11.45, 3.74) {Ruled out (\S\ref*{sec:rank-two})};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 3.08) {Four marks on $\PP^1$ (image norm.)};
+    \fill[priorpale] (4.55, 2.86) rectangle (9.15, 3.30);
+    \fill[barred!82] (9.15, 2.86) rectangle (12.60, 3.30);
+    \draw[barred!95!black, thick] (9.15, 2.86) rectangle (12.60, 3.30);
+    \draw[newdark, very thick] (9.15, 2.82) -- (9.15, 3.34);
+    \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white] at (10.88, 3.08) {Ruled out: $d > 9$ (\S\ref*{sec:four-marks})};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 2.42) {Five marks on $\PP^1$, tuple $|\Aut|\ge 3$};
+    \fill[priorpale] (4.55, 2.20) rectangle (10.30, 2.64);
+    \fill[barred!82] (10.30, 2.20) rectangle (12.60, 2.64);
+    \draw[barred!95!black, thick] (10.30, 2.20) rectangle (12.60, 2.64);
+    \draw[newdark, very thick] (10.30, 2.16) -- (10.30, 2.68);
+    \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white] at (11.45, 2.42) {Ruled out (\S\ref*{sec:symmetry})};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 1.76) {Equiv.\ modular / abelian cover};
+    \fill[priorpale] (4.55, 1.54) rectangle (10.30, 1.98);
+    \fill[barred!82] (10.30, 1.54) rectangle (12.60, 1.98);
+    \draw[barred!95!black, thick] (10.30, 1.54) rectangle (12.60, 1.98);
+    \draw[newdark, very thick] (10.30, 1.50) -- (10.30, 2.02);
+    \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white] at (11.45, 1.76) {Ruled out (\S\ref*{sec:equivariant})};
+
+    \node[anchor=east, font=\fontsize{6.6}{7.4}\selectfont] at (4.40, 1.10) {Moving family of images};
+    \fill[priorpale] (4.55, 0.88) rectangle (5.70, 1.32);
+    \fill[barred!82] (5.70, 0.88) rectangle (12.60, 1.32);
+    \draw[barred!95!black, thick] (5.70, 0.88) rectangle (12.60, 1.32);
+    \draw[newdark, very thick] (5.70, 0.84) -- (5.70, 1.36);
+    \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white] at (9.15, 1.10) {Ruled out: $d/\chi > 3$ (\S\ref*{sec:rigidity})};
+
+    \draw[thick] (4.55, 0.72) -- (14.45, 0.72);
+    \draw[thick] (4.55, 0.72) -- (4.55, 4.80);
+    \foreach \val/\xpos in {3/5.70, 4/8.00, 4.5/9.15, 5/10.30, 6/12.60} {
+      \draw (\xpos, 0.72) -- (\xpos, 0.60);
+      \node[anchor=north, font=\fontsize{6.2}{7.0}\selectfont] at (\xpos, 0.56) {$\val$};
+    }
+    \node[anchor=north, font=\fontsize{6.1}{6.8}\selectfont] at (9.50, 0.24) {Ratio $d/\chi$ (six-term $3$-mark bound also drops $10 \to 9$, Thm.~\ref*{thm:three-genus})};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Five-term spanning curves ($n = 4$) across six global regimes. In~(a), prior bounds from the classical divided logarithmic Wronskian forbid only $d/\chi > 6$. In~(b), proved here: while Theorem~\ref{thm:jets} proves that no universal regular logarithmic jet test crosses $6$, global curve geometry rules out every solid red band above the proved thresholds: $5$ in four regimes, $9/2$ for four-marked rational image normalizations (computer-assisted, Appendix~\ref{app:four-mark}), and $3$ for moving algebraic families.}
+\label{fig:main-overview}
+\end{figure}
+
+Why has the gap between $(2n - 3)\chi$ and $\binom{n}{2}\chi$ resisted standard logarithmic differential methods? For a reparametrization-invariant regular logarithmic jet differential of twist $-a$ and weight $w$, evaluation along $f \colon C \to X$ yields a global section of $K_C(B)^w \otimes L^{-a}$; whenever it does not vanish identically, taking degrees gives $a d \le w \chi$, or $d \le (w/a)\chi$.
+
+Our results reveal a sharp structural contrast (Figure~\ref{fig:main-overview} and Table~\ref{tab:summary}). Locally on $(X, D)$, every universal regular logarithmic jet differential satisfies $w/a \ge c_n$. Three natural local bypasses, namely Granville's weighted radical $R_E$, the full constant-subspace Wronskian relaxation, and multi-variable directional jets, also remain blocked at $c_n$.
+
+Globally, curve geometry breaks past $c_n$. First, moving algebraic families drop below $c_n$ unconditionally for all $n \ge 3$, and three-marked pencils obey the sharp linear law $2n - 3$ (breaking $c_n$ for all $n \ge 4$). Second, five-term circuits break $6\chi$ across the low-$\chi$ complexity frontier ($\chi = 1, 2, 3, 4$), low multiplicative rank, high symmetry, and equivariant covers.
+
+\subsection{Statement of main results}\label{sec:main-results}
+
+We group the main theorems into three pillars: the universal local barrier, unconditional all-$n$ global drops, and the five-term complexity frontier.
+
+\medskip
+\noindent\textbf{I. The universal local barrier.}
+The first theorem shows that no universal regular logarithmic jet differential, local valuation weight, constant-subspace Wronskian relaxation, or multi-variable jet filtration can lower $c_n$.
+
+\begin{table}[t!]
+\centering
+\caption{Summary of results ($d = \deg L$, $\chi = 2g(C) - 2 + |B|$, $c_n = \binom{n}{2}$). Every proof is unconditional in characteristic zero except the two entries marked computer-assisted (Appendix~\ref{app:four-mark}).}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+\textbf{Regime} & \textbf{Prior bound} & \textbf{Result proved here} & \textbf{Status} & \textbf{Ref.} \\
+\midrule
+Universal log jets on $(X,D)$ & Wronskian $c_n$ & Min ratio $c_n$, $1$-dim & Sharp wall & \S\ref{sec:jets}, App.~\ref{app:jets} \\
+Moving spanning images & $d \le c_n \chi$ & $d \le c_{n-1}\chi$, finite above & Unconditional & \S\ref{sec:rigidity} \\
+Three marks on $\PP^1$ (any $n$) & $c_n$; $\RR$: $2n-3$~\cite{LP11} & $2n - 3$ (char $0$, covers) & Sharp & \S\ref{sec:three-line} \\
+Three marks, any $g$, $5$ terms & $d \le 6\chi$ & $d \le 5\chi$ & Sharp & \S\ref{sec:three-genus} \\
+Three marks, any $g$, $6$ terms & $d \le 10\chi$ & $d \le 9\chi$ & Breaks $10\chi$ & \S\ref{sec:three-genus}, App.~\ref{app:six-term} \\
+$5$ terms, mult.\ rank $\le 2$ & $d \le 6\chi$ & $d \le 5\chi$ (any $g, b$) & Sharp & \S\ref{sec:rank-two}, App.~\ref{app:rank-two} \\
+$5$ terms, $4$ marks on $\PP^1$ & $d \le 12$ & $d \le 10$ (image $d \le 9$) & Comp.-assisted & \S\ref{sec:four-marks}, App.~\ref{app:four-mark} \\
+$5$ terms, $4$ marks, $E[2]$ & $d \le 24$ & $d \le 20$ & Sharp, comp. & \S\ref{sec:symmetry}, App.~\ref{app:symmetry}--\ref{app:four-mark} \\
+$5$ rational / $4$ elliptic marks & $d \le 18$ / $d \le 24$ & Finite exact reduction & Reduction only & \S\ref{sec:reductions}, App.~\ref{app:reductions} \\
+$5$ marks on $\PP^1$, tuple $|\Aut|\ge 3$ & $d \le 18$ & $d \le 15$ & Unconditional & \S\ref{sec:symmetry}, App.~\ref{app:symmetry} \\
+Equivariant $(2,3,\cdot)$ / abelian & $d \le 6\chi$ & $d \le 5\chi$ & Unconditional & \S\ref{sec:equivariant}, App.~\ref{app:symmetry} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{maintheorem}[Universal logarithmic jet wall]\label{thm:jets}
+Fix $n \ge 2$ and jet order $k \ge 1$ over an algebraically closed field $k_0$ of characteristic zero. Flip the sign of $X_0$ to write $X = \{X_0 = X_1 + \dots + X_n\} \simeq \PP^{n-1}$ with coordinate boundary $D$. Consider regular polynomial functions of order-$k$ logarithmic jets over $X$ with values in $\OO_X(-a)$ ($a \ge 1$) of weighted degree $w$ under $t \mapsto \lambda t$.
+\begin{enumerate}
+\item Every nonzero test satisfies $w \ge a c_n$. At equality $w = a c_n$, the space of tests is one-dimensional when $k \ge n - 1$, spanned by the $a$-th power of the divided logarithmic Wronskian, and zero when $k < n - 1$.
+\item For a primitive integer tuple $A = (A_0, \dots, A_n)$ summing to $0$, set
+\[
+  R := \sum_{p \mid \prod_r A_r} \log p, \qquad
+  R_E := \sum_{p \mid \prod_r A_r} E\bigl(v_p(A)\bigr)\log p,
+\]
+where $E$ is Granville's local weight (Section~\ref{sec:local-costs}). Along the Browkin--Brzezi\'nski specialization $x = 2^j$ ($j$ prime), one has $R_E = c_n R + O_n(1)$ as $R \to \infty$. Thus for every $\eta > 0$, no uniform inequality $R_E \le (c_n - \eta)R + O_n(1)$ holds.
+\item The numerical relaxation imposing all constant-subspace Wronskian inequalities~\eqref{eq:subspace-relax} (Section~\ref{sec:local-costs}, where $v_P(U)$ sums the $r$ adapted vanishing orders of an $r$-dimensional subspace $U \subseteq V$ at $P$) saturates at $d = c_n \chi$ for every $n \ge 3$ (and at $g = 0, b = 60, d = 348$ for $n = 4$).
+\item For $1 \le q \le n - 1$ and $l := n - q + 1$, every regular polynomial $q$-variable logarithmic jet test of twist $-a$ and directional weight $< a c_l$ (Section~\ref{sec:directional-weights}) vanishes identically on every coordinate-split family (at every jet order), while directional weight $a c_l$ is attained at order $l - 1$ (and hence at every order $k \ge l - 1$) by a test that is nonzero on split families.
+\end{enumerate}
+\end{maintheorem}
+
+\medskip
+\noindent\textbf{II. Unconditional general-$n$ global drops.}
+Two mechanisms break past $c_n$ for general $n$. First, positive-dimensional families of distinct spanning images drop to $c_{n-1}\chi$ for every $n \ge 3$ (Theorem~\ref{thm:four-marks}(2), proved in Section~\ref{sec:rigidity}). Second, three-marked rational curves and pencil covers obey the sharp linear law $2n - 3$, breaking $c_n$ for every $n \ge 4$ (Theorem~\ref{thm:three-line}), which extends Lebl--Peters~\cite{LP11} over $\RR$ and Bruin~\cite{Bru95} ($n = 4$ over $\QQ$) to every characteristic-zero field.
+
+\begin{maintheorem}[Three marks on $\PP^1$ and covers along a pencil]\label{thm:three-line}
+Let $f_0, \dots, f_n$ be a nondegenerate tuple on $\PP^1$ with three marks ($b = 3$). Then
+\[
+  d \le 2n - 3,
+\]
+with equality for every $n \ge 2$. More generally, let $C$ be a smooth projective curve carrying nondegenerate sections $f_0, \dots, f_n$ of degree $d > 0$ and zero union $B$. If a nonconstant function $u \in k(C)$ of degree $e$ has the property that every ratio $f_i/f_0$ has a positive power equal to a constant times a Laurent monomial in $u$ and $1 - u$, then
+\[
+  d \le (2n - 3)e \le (2n - 3)\chi.
+\]
+\end{maintheorem}
+
+\medskip
+\noindent\textbf{III. The five-term complexity frontier and higher genus.}
+For five terms ($n = 4$), the smallest positive Euler characteristics are $\chi = 1$ (three rational marks), $\chi = 2$ (four rational marks), $\chi = 3$ (three genus-one marks or five rational marks), and $\chi = 4$ (four elliptic marks or six rational marks). Theorems~\ref{thm:three-genus}--\ref{thm:sym-equiv} resolve $\chi \le 2$, arbitrary-genus three-mark curves (including six terms), multiplicative rank at most $2$, moving families, high symmetry, and equivariant covers. They also reduce the minimal remaining cases in genera $0$ and $1$, namely $(g, b) \in \{(0, 5), (1, 4)\}$, to finite polynomial systems over $\QQ$.
+
+\begin{maintheorem}[Three marks in arbitrary genus]\label{thm:three-genus}
+For a circuit with three marks on a smooth projective curve $C$ of any genus $g \ge 0$:
+\begin{enumerate}
+\item For five terms ($n = 4$), we have the sharp bound $d \le 5\chi$.
+\item For six terms ($n = 5$), we have $d \le 9\chi < 10\chi$, improving on the universal Wronskian ceiling $c_5 \chi = 10\chi$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Five terms of multiplicative rank at most two]\label{thm:rank-two}
+Let $f_0, \dots, f_4$ be a five-term circuit on a smooth projective curve $C$ of arbitrary genus $g$ with any number of marks $b$. If the coordinate ratios generate a group of rank at most two modulo constants, then
+\[
+  d \le 5\chi.
+\]
+Equality holds on the three-marked rational curve of degree five.
+\end{maintheorem}
+
+\begin{maintheorem}[Four marks on $\PP^1$ and geometric rigidity]\label{thm:four-marks}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Computer-assisted, Appendix~\ref{app:four-mark}).} For a five-term circuit on $\PP^1$ with four marks, we have $d \le 10$. Equality occurs in two classes, each a quadratic pullback of a degree-five three-marked rational identity at harmonic cross-ratio. In particular, if $\PP^1$ is the normalization of the image curve and carries four marks, then
+\[
+  d \le 9, \qquad \frac{d}{\chi} \le \frac{9}{2}.
+\]
+\item \emph{(Unconditional, all $n \ge 3$).} For every positive-dimensional algebraic family of distinct spanning images in the $(n-1)$-dimensional sum hyperplane $X$, we have $d \le c_{n-1}\chi$ on its general member (in particular, $d \le 3\chi$ for five terms). In particular, there are only finitely many distinct spanning images of bounded degree with $d > c_{n-1}\chi$.
+\end{enumerate}
+\end{maintheorem}
+
+\newpage
+\begin{maintheorem}[Exact finite reductions for five rational and four elliptic marks]\label{thm:reductions}
+\leavevmode
+\begin{enumerate}
+\item For a five-term circuit on $\PP^1$ with five marks and $d > 15$, we have $d \in \{16, 17, 18\}$. Normalizing any ordered triple of marks to $(0, 1, \infty)$, we have joint field degree at most $5d \le 90$ over $\QQ$ for the two free marks. For an explicit triple determined by the order array, we cut out the two free marks as isolated reduced points using minors of total degrees at most $d$ and a nonzero test of degree at most $5$.
+\item For a five-term circuit on a genus-one curve $E$ with four marks and $d > 20$, we have $d \in \{21, 22, 23, 24\}$. The four marks sit on a common elliptic model as torsion points killed by a single integer $N \le d^4$, and we cut out all valid configurations on finitely many explicit Zariski-open charts over $\QQ$ in at most nine variables by an explicit finite polynomial system over $\QQ$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Symmetry obstructions and equivariant three-value covers]\label{thm:sym-equiv}
+\leavevmode
+\begin{enumerate}
+\item Let $f_0, \dots, f_4$ be a five-term circuit on $\PP^1$ with five marks and $d > 15$. The group of automorphisms of $\PP^1$ permuting the five projective section classes has order at most $2$. No cyclic symmetry of order $3, 4, 5$, dihedral symmetry of order at least $6$, or $A_4, S_4, A_5$ symmetry can occur.
+\item If the four marks of a five-term circuit on a genus-one curve $E$ form a translate of $E[2]$, then we have $d \le 20$ (sharp, computer-assisted via Theorem~\ref{thm:four-marks}(1)).
+\item Let $C \to \PP^1$ be a finite Galois cover branched over a subset of three points of $\PP^1$, carrying a five-term circuit with projective section classes permuted by the deck group and zero divisor $B$ lying over a single one of those three points alone. If either the inertia orders at the other two points divide $2$ and $3$, or the deck group is abelian, then
+\[
+  d \le 5\chi.
+\]
+\end{enumerate}
+\end{maintheorem}
+
+\subsection{Scope and conventions}\label{sec:scope}
+
+We work throughout in algebraic geometry over characteristic zero (in Theorem~\ref{thm:jets}(2), we specialize the rational family over $\ZZ$). We rely on the exact finite computation in Appendix~\ref{app:four-mark} for only two statements: the bound $d \le 10$ (image $d \le 9$) for four rational marks in Theorem~\ref{thm:four-marks}(1), and the elliptic $E[2]$-translate bound $d \le 20$ in Theorem~\ref{thm:sym-equiv}(2). We prove every other theorem by hand. In Theorem~\ref{thm:reductions}, we reduce the five marks on $\PP^1$ and four marks on $E$ to finite polynomial systems. We leave the final algebraic searches open.
+
+We always count marks on the source curve $C$, even when $C \to X$ is not birational. Unless we write multiplicities, we take every divisor of marks to be reduced. We define the \emph{multiplicative rank} of $f_0, \dots, f_n$ as the rank modulo constants of the group generated by the ratios $f_i/f_j$. By the divisor map, we see that it equals the affine dimension over $\QQ$ of the columns of the order array $(\ord_P f_i)_{P \in B,\, 0 \le i \le n}$.
+
+In Section~\ref{sec:jets}, we prove the universal jet wall, and in Section~\ref{sec:rigidity} we prove rigidity for moving families. In Sections~\ref{sec:three-marks}--\ref{sec:symmetry-equivariant}, we treat three marks, rank two, four rational marks, finite reductions, and symmetry. We place local checks, planar casework, and the exact four-mark search in Appendices~\ref{app:jets}--\ref{app:four-mark}.
+
+\section{Universal logarithmic jet tests and the Wronskian barrier}\label{sec:jets}
+
+We first record the elementary coordinate-subspace Wronskian bounds and prove the universal jet wall (Theorem~\ref{thm:jets}(1)). We prove the three local bypasses (Theorem~\ref{thm:jets}(2)--(4)) in Appendix~\ref{app:jets}.
+
+\subsection{Coordinate-subspace Wronskians}\label{sec:wronskian-basics}
+
+Let $f_0, \dots, f_n \in H^0(C, L)$ be a circuit of degree $d > 0$ with reduced zero set $B$ and $\chi = 2g(C) - 2 + b$. For every nonempty proper subset $I \subset \{0, \dots, n\}$ of size $j = |I|$, we have
+\begin{equation}\label{eq:coord-subspace}
+  \sum_{P \in B} \min_{i \notin I} \ord_P(f_i) \le \binom{j}{2}\chi.
+\end{equation}
+
+To prove~\eqref{eq:coord-subspace}, we form the ordinary $j$-column Wronskian $W_I$ of the sections in $I$ and set
+\[
+  \Omega_I := \frac{W_I}{\prod_{i \in I} f_i}.
+\]
+In a local parameter and frame at any mark, each term in the determinant loses at most $0 + 1 + \dots + (j - 1) = \binom{j}{2}$ orders. By triangularity under changes of parameter and frame, we have $\Omega_I \in H^0\bigl(C, K_C(B)^{\binom{j}{2}}\bigr)$. Passing to an adapted basis of distinct orders at a general point, we see that the leading Vandermonde determinant is nonzero, so $\Omega_I \not\equiv 0$.
+
+Fix a mark $P \in B$ with $m_P := \min_{i \notin I} \ord_P(f_i) > 0$. Since the sections have no common zero, some $f_{i_0}$ with $i_0 \in I$ is a unit at $P$. Substituting
+\[
+  \sum_{i \in I} f_i = -\sum_{i \notin I} f_i
+\]
+for the $i_0$-th column of $W_I$ without altering the denominator, we see that this column vanishes to order at least $m_P$ at $P$. We therefore have $\ord_P(\Omega_I) \ge m_P$, and $\ord_Q(\Omega_I) \ge 0$ for every other point $Q \in C$. Comparing degrees, we have
+\[
+  \sum_{P \in B} m_P \le \deg K_C(B)^{\binom{j}{2}} = \binom{j}{2}\chi,
+\]
+proving~\eqref{eq:coord-subspace}.
+
+At any mark $P \in B$, we sort the orders and let $I$ be the $j$ smallest columns. From~\eqref{eq:coord-subspace}, we have $\ord_P(f_{i_{j+1}}) \le \binom{j}{2}\chi$ for the $(j+1)$-st smallest order. Every column of the order array sums to $d$. In each row, the two smallest entries are $0$, since a single unit cannot cancel sections that all vanish at $P$. If $b \le 2$, we have no circuit: two sections are units at one mark, so they vanish to order $d$ at the other mark and are proportional.
+
+Substituting $j = n$ in~\eqref{eq:coord-subspace}, we have $d \le c_n \chi$. Since $\sum_{i=0}^n f_i = 0$, the $n$-column Wronskians omitting any column agree up to sign. Dividing by $\prod_{i=0}^n f_i$, we obtain a nonzero global section
+\[
+  W_{\mathrm{div}} \in H^0\bigl(C,\, K_C(B)^{c_n} \otimes L^{-1}\bigr), \qquad
+  \deg(W_{\mathrm{div}}) = c_n \chi - d.
+\]
+Omitting a unit column and computing in $t\,\partial_t$, we see that $W_{\mathrm{div}}$ is regular at every $P \in B$. If $d = c_n \chi$, then $\deg(W_{\mathrm{div}}) = 0$. From the leading Vandermonde determinant, we see that after dropping one zero at $P \in B$, the remaining $n$ orders are pairwise distinct. In particular, every row has two zeros. For a degree-$e$ cover $\pi \colon C' \to C$ with $B' := \pi^{-1}(B)_{\mathrm{red}}$, we have $\deg(\pi^* L) = e d$, and by Riemann--Hurwitz we have
+\[
+  \chi(C', B') \ge e\,\chi(C, B),
+\]
+with equality if and only if $\pi$ is unramified outside $B$.
+
+\subsection{Universal logarithmic jet tests}\label{sec:universal-jets}
+
+Replacing $X_0$ by $-X_0$, we write the sum hyperplane as
+\[
+  X = \{X_0 = X_1 + \dots + X_n\} \simeq \PP^{n-1}, \qquad
+  D = \bigcup_{i=0}^n \{X_i = 0\},
+\]
+a strict normal crossings pair. Fix $k \ge 1$ over an algebraically closed field $k_0$ of characteristic zero (we write $k_0$ for the ground field so it does not clash with $k$). By a \emph{universal logarithmic jet test} of twist $-a$ ($a \ge 1$) and weight $w$, we mean a regular polynomial function on order-$k$ logarithmic curve jets over $X$~\cite{Dem97} with values in $\OO_X(-a)$ that scales by $\lambda^w$ under $t \mapsto \lambda t$.
+
+For a reparametrization-invariant test (which forms a subclass of the scaling-homogeneous tests), evaluation along $f \colon C \to X$ with $B = (f^*D)_{\mathrm{red}}$ gives a global section of $K_C(B)^w \otimes L^{-a}$; if this section is nonzero, we have $d \le (w/a)\chi$. In local logarithmic jet coordinates, we ask for polynomial dependence and regularity at every base point of $X$, with no extra poles along $D$.
+
+To write the jet bundle explicitly, we write the Taylor series of each $X_i$ modulo $t^{k+1}$ as $X_i$ times a unit power series with constant term $1$, and we keep the unit coefficients as formal logarithmic coordinates even where $X_i = 0$. Since multiplication by a common unit series acts freely, we divide by the unit series of $X_0$; we obtain $n$-vectors $V_j$ of weight $j$ ($1 \le j \le k$) cut out by
+\begin{equation}\label{eq:jet-bundle}
+  x^{\mathsf{T}} V_j = 0, \qquad
+  x = (X_1, \dots, X_n)^{\mathsf{T}}, \qquad
+  \mathrm{weight}(V_j) = j.
+\end{equation}
+
+On each chart $W_{r,s} := \{X_r \neq 0,\, X_s \neq 0\}$ ($0 \le r < s \le n$), we choose $X_r$ as frame with unit $1$ and eliminate $X_s$ using the sum relation; we then have standard logarithmic Taylor coordinates in independent local coordinates. Changing the frame acts polynomially on the truncated unit coefficients and preserves weights. From~\eqref{eq:jet-bundle}, we see that the global order-$k$ logarithmic jet bundle on all of $X$ (including $X_0 = 0$) is $\mathcal{K}^{\oplus k}$, where
+\[
+  \mathcal{K} := \ker\bigl(x^{\mathsf{T}} \colon \OO_X^{\oplus n} \to \OO_X(1)\bigr).
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:jets}(1)]
+Consider first $k = n - 1$. Let $V = [V_1 \cdots V_{n-1}] \in M_{n \times (n-1)}(k_0)$, with vector of signed maximal minors $p(V) \in k_0^n$. On $U := \{\rk(V) = n - 1\}$, from $x^{\mathsf{T}} V = 0$ we have $x = [p(V)]$, and in $(k_0^n)^{\otimes a}$ any regular section $T$ of $\OO_X(-a)$ satisfies
+\[
+  T(V) = g(V)\, p(V)^{\otimes a}.
+\]
+Dividing locally by the $a$-th power of a nonzero minor of $V$, we see that $g$ is regular on $U$. Since $\dim\{\rk(V) \le n - 2\} = (n-2)(n+1)$ has codimension $2$ in $M_{n \times (n-1)}$, by normality we have $g \in k_0[V]$.
+
+Since each maximal minor of $V$ has weight $1 + 2 + \dots + (n - 1) = c_n$, we have
+\[
+  \mathrm{weight}(g) = w - a c_n.
+\]
+Every entry of $V$ has positive weight. Thus for $w < a c_n$ we have $g = 0$, and for $w = a c_n$ we have $g \in k_0$. Conversely, from $x \wedge p(V) = 0$ and $p(V)|_{\{\rk(V) \le n - 2\}} = 0$, we see that $p(V)^{\otimes a}$ is a nonzero regular section of $\OO_X(-a)$ of weight $a c_n$.
+
+Consider next $k < n - 1$. Pulling back to order $n - 1$ by forgetting $V_{k+1}, \dots, V_{n-1}$, we have $w \ge a c_n$, and we cannot have $w = a c_n$ since $p(V)^{\otimes a}$ depends on $V_{n-1}$. In fact, the generic fiber of $\mathrm{Tot}(\mathcal{K}^{\oplus k}) \to M_{n \times k}$ is $\PP^{n-1-k}$, where $H^0(\PP^{n-1-k}, \OO(-a)) = 0$; we therefore have no nonzero section for any $w$ when $k < n - 1$.
+
+Finally, let $k > n - 1$. For arbitrary scalars $c_{i,j} \in k_0$, substituting
+\[
+  V_j := \sum_{i=1}^{n-1} c_{i,j} V_i \qquad (n \le j \le k),
+\]
+we obtain a regular map $\mathrm{Tot}(\mathcal{K}^{\oplus(n-1)}) \to \mathrm{Tot}(\mathcal{K}^{\oplus k})$ covering the dense open locus where $V_1, \dots, V_{n-1}$ span $x^\perp$. In each substitution we replace weight-$j$ entries ($j \ge n$) by entries of smaller weight, and we split the pullback into homogeneous order-$(n-1)$ regular sections of weights $\le w$. By the order-$(n-1)$ case, we see that every piece vanishes for $w < a c_n$. For $w = a c_n$, only the part independent of $V_n, \dots, V_k$ survives, and we obtain a scalar multiple of $p(V)^{\otimes a}$.
+\end{proof}
+
+\begin{remark}[Interpretation and birational modifications]
+Along a curve with $X_0 \neq 0$, in~\eqref{eq:jet-bundle} we record the Taylor coefficients of $X_i/X_0$ divided by their constant terms; each cofactor is the ordinary Wronskian of $1$ and $n - 1$ ratios divided by their product and a factorial, so at twist $-1$ we recover $W_{\mathrm{div}}$ up to a nonzero scalar.
+
+We still have $w \ge a c_n$ for $\pi^*\OO_X(-a)$ on any birational map $\pi \colon \widetilde{X} \to X$ that is an isomorphism outside codimension at least $2$, since regular sections extend across codimension at least $2$ on the smooth base $X$ by normality. The bound can fail if we allow new divisorial poles along $D$.
+\end{remark}
+
+\subsection{Three blocked local bypasses}\label{sec:local-costs}
+
+From Theorem~\ref{thm:jets}(1), we see that no regular universal jet differential of smaller weight exists. In Figure~\ref{fig:quadratic-gap}, we compare the quadratic barrier $c_n = \binom{n}{2}$ with the linear three-mark law $2n - 3$. In Appendix~\ref{app:jets}, we prove that three natural local workarounds also hit $c_n$:
+
+\begin{enumerate}
+\item \emph{Local valuation weights (Theorem~\ref{thm:jets}(2), Section~\ref{sec:local-costs-proof}).} For sorted orders $0 \le a_1 \le \dots \le a_n$ after dropping one $0$, let $a'_1 < \dots < a'_n$ be the least strictly increasing integers with $a'_i \ge a_i$; we set $E(a) := c_n - \sum_{i=1}^n (a'_i - a_i) \in [0, c_n]$ as in Granville~\cite[p.~3]{Gr26}. Along the Browkin--Brzezi\'nski family~\cite{BB94} at $x = 2^j$ ($j$ prime), every good prime has strictly increasing valuations, and we have $R_E = c_n R + O_n(1)$ as $R \to \infty$. On $\PP^1$, we get the global gain from $(n-2)(n-3)/2$ unmarked zeros of $W_{\mathrm{div}}$.
+
+\item \emph{Full constant-subspace Wronskian relaxation (Theorem~\ref{thm:jets}(3), Section~\ref{sec:numerical-model}).} Fix $g$, $d$, a rank-$n$ space $V$ of sections, and $b$ marks. For each $r$-dimensional subspace $U \subseteq V$, let $v_P(U)$ be the sum of its $r$ adapted vanishing orders at $P \in B$. Even when we impose every subspace inequality at once,
+\begin{equation}\label{eq:subspace-relax}
+  \sum_{P \in B} v_P(U) \le r d + \binom{r}{2}(2g - 2 + b)
+  \qquad (\text{every } r\text{-dimensional } U \subseteq V),
+\end{equation}
+we build a symmetric local model with $d = c_n\chi$ for every $n \ge 3$ (and at $g = 0, b = 60, d = 348$ for $n = 4$).
+
+\item \emph{Multi-variable directional jets (Theorem~\ref{thm:jets}(4), Section~\ref{sec:directional-weights}).} Fix $1 \le q \le n - 1$ and $l := n - q + 1$. For $q$-variable logarithmic jets, we define the \emph{directional weight} of a test as the maximum weight in any single source direction over all linear changes of the $q$ variables. Splitting one entry of an $(l+1)$-term circuit into $q$ units, we see that every regular test of directional weight $< a c_l$ vanishes on all split families, and we attain $a c_l$.
+\end{enumerate}
+
+\begin{figure}[t!]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{newdark}{RGB}{14,88,46}
+  \definecolor{priorpale}{RGB}{204,236,214}
+  \definecolor{barred}{RGB}{184,36,36}
+  \definecolor{softred}{RGB}{246,216,216}
+  \definecolor{navy}{RGB}{24,68,122}
+  \definecolor{amber}{RGB}{184,116,12}
+
+  \fill[softred!70] (1.6, 1.42) -- (4.0, 2.14) -- (6.4, 3.10) -- (8.8, 4.30) -- (11.2, 5.74) -- (11.2, 6.10) -- (1.6, 6.10) -- cycle;
+  \fill[pattern=north east lines, pattern color=barred!38] (1.6, 1.42) -- (4.0, 2.14) -- (6.4, 3.10) -- (8.8, 4.30) -- (11.2, 5.74) -- (11.2, 6.10) -- (1.6, 6.10) -- cycle;
+  \fill[priorpale!65] (1.6, 1.42) -- (4.0, 1.90) -- (6.4, 2.38) -- (8.8, 2.86) -- (11.2, 3.34) -- (11.2, 0.70) -- (1.6, 0.70) -- cycle;
+
+  \foreach \yval in {5, 10, 15, 20} {
+    \pgfmathsetmacro{\yy}{0.7 + 0.24*\yval}
+    \draw[gray!28, thin] (1.6, \yy) -- (11.2, \yy);
+    \draw (1.6, \yy) -- (1.46, \yy);
+    \node[anchor=east] at (1.40, \yy) {$\yval$};
+  }
+  \draw (1.6, 0.70) -- (1.46, 0.70);
+  \node[anchor=east] at (1.40, 0.70) {$0$};
+
+  \draw[barred, very thick] (1.6, 1.42) -- (4.0, 2.14) -- (6.4, 3.10) -- (8.8, 4.30) -- (11.2, 5.74);
+  \foreach \xx/\yy in {1.6/1.42, 4.0/2.14, 6.4/3.10, 8.8/4.30, 11.2/5.74} {
+    \fill[barred] (\xx, \yy) circle (2.3pt);
+  }
+
+  \draw[navy, dashed, thick] (1.6, 0.94) -- (4.0, 1.42) -- (6.4, 2.14) -- (8.8, 3.10) -- (11.2, 4.30);
+  \foreach \xx/\yy in {1.6/0.94, 4.0/1.42, 6.4/2.14, 8.8/3.10, 11.2/4.30} {
+    \fill[navy] (\xx, \yy) circle (1.9pt);
+  }
+
+  \draw[newdark, very thick] (1.6, 1.42) -- (4.0, 1.90) -- (6.4, 2.38) -- (8.8, 2.86) -- (11.2, 3.34);
+  \foreach \xx/\yy in {1.6/1.42, 4.0/1.90, 6.4/2.38, 8.8/2.86, 11.2/3.34} {
+    \fill[newdark] (\xx, \yy) circle (2.3pt);
+  }
+
+  \fill[amber] (6.4, 2.86) circle (2.8pt);
+  \draw[black, thin] (6.4, 2.86) circle (2.8pt);
+  \draw[amber!90!black, densely dotted, semithick, ->] (11.25, 4.95) -- (6.54, 2.90);
+  \node[anchor=west, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=amber!85!black] at (11.32, 4.95) {Thm.~\ref*{thm:three-genus}: $9\chi < 10\chi$ ($b=3$)};
+
+  \node[anchor=east, fill=softred!70, inner sep=1.5pt, font=\fontsize{6.5}{7.3}\selectfont\bfseries, text=barred!90!black] at (10.55, 5.82) {Universal log jet wall $c_n = \binom{n}{2}$ (Thm.~\ref*{thm:jets})};
+  \node[anchor=west, font=\fontsize{6.2}{7.0}\selectfont, text=navy] at (11.32, 4.30) {Moving families $c_{n-1}$ (Thm.~\ref*{thm:four-marks})};
+  \node[anchor=west, font=\fontsize{6.2}{7.0}\selectfont\bfseries, text=newdark] at (11.32, 3.34) {Sharp $3$-mark $\PP^1$: $2n-3$ (Thm.~\ref*{thm:three-line})};
+
+  \draw[thick] (1.6, 0.70) -- (11.40, 0.70);
+  \draw[thick] (1.6, 0.70) -- (1.6, 6.12);
+  \foreach \nval/\xpos in {3/1.6, 4/4.0, 5/6.4, 6/8.8, 7/11.2} {
+    \draw (\xpos, 0.70) -- (\xpos, 0.56);
+    \node[anchor=north] at (\xpos, 0.50) {$n=\nval$};
+  }
+  \node[anchor=north, font=\scriptsize] at (6.4, 0.14) {Parameter $n$ ($n+1$ terms on the sum hyperplane $X \simeq \PP^{n-1}$)};
+  \node[rotate=90, anchor=south, font=\scriptsize] at (0.85, 3.40) {Degree ratio $d/\chi$};
+\end{tikzpicture}%
+}
+\caption{Quadratic divergence of the universal logarithmic jet barrier $c_n = \binom{n}{2}$ (Theorem~\ref{thm:jets}) from the linear sharp three-mark rational law $2n - 3$ (Theorem~\ref{thm:three-line}), alongside the rigidity ceiling $c_{n-1}$ for moving families (Theorem~\ref{thm:four-marks}(2)) and the arbitrary-genus six-term drop from $10\chi$ to $9\chi$ (Theorem~\ref{thm:three-genus}).}
+\label{fig:quadratic-gap}
+\end{figure}
+
+\section{Geometric rigidity of moving spanning families}\label{sec:rigidity}
+
+We now turn to global curve geometry and prove the rigidity bound of Theorem~\ref{thm:four-marks}(2). On a single curve, the $n$ rows of the Wronskian use derivative orders $0, 1, 2, \dots, n - 1$, with sum $c_n$. On a surface $Y \to T$, we gain a second independent first-order derivative from the base direction alongside the fiber derivative. Since $\det \Omega^1_Y(\log B')|_C \simeq K_C(B)$, the two first-order rows enter jointly at weight $1$ on a general fiber, and we place the remaining $n - 3$ rows at orders $2, \dots, n - 2$:
+\[
+  1 + 2 + \dots + (n - 2) = c_{n-1} = c_n - (n - 1).
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:four-marks}(2)]
+Consider a positive-dimensional algebraic family of distinct spanning curve images in $X \simeq \PP^{n-1}$ ($n \ge 3$). Passing to a curve in parameter space, we assume we have a one-parameter family with varying image. Shrinking a smooth base curve $T$ and taking a finite base change if needed, we spread the generic normalization to a smooth projective family $\pi \colon Y \to T$ with $B' := (f^*D)_{\mathrm{red}} \subset Y$ finite and \'etale over $T$. We have generic rank $\rk(df) = 2$, and from Section~\ref{sec:wronskian-basics} we have $\chi > 0$ on every fiber.
+
+Set $L := f^*\OO_X(1)$. On an affine chart of $Y$ with coordinates $(u, v)$, we divide $f_0, \dots, f_n$ by a unit coordinate and obtain $g = (g_1, \dots, g_n)$ with
+\[
+  \sum_{i=1}^n g_i = -1, \qquad
+  \sum_{i=1}^n \partial_u g_i = \sum_{i=1}^n \partial_v g_i = 0.
+\]
+We see that $g \notin \mathrm{span}_{k(Y)}(\partial_u g, \partial_v g)$; since $\rk(df) = 2$, we have $\dim_{k(Y)} \mathrm{span}(g, \partial_u g, \partial_v g) = 3$.
+
+Let $V_j \subseteq k(Y)^n$ be the span of all partial derivatives of $g$ of order $\le j$, and set $r_j := \dim_{k(Y)}(V_j / V_{j-1})$. If $r_j = 0$ occurred before rank $n$, then $V_{j-1}$ would be closed under $\partial_u$ and $\partial_v$, against nonvanishing of the generic fiber Wronskian; we therefore have
+\[
+  \sum_{j \ge 2} r_j = n - 3, \qquad
+  \sum_{j \ge 2} j r_j \le 2 + 3 + \dots + (n - 2) = c_{n-1} - 1.
+\]
+
+We pair $\det\bigl(T_Y(-\log B')\bigr) \otimes \bigotimes_{j \ge 2} \bigwedge^{r_j} \Sym^j T_Y(-\log B')$ with $L$ by taking the $n \times n$ determinant of $g$, $\partial_u g$, $\partial_v g$, and $r_j$ rows of order $j$ ($j \ge 2$, omitting one column) and dividing by $\prod_{i=0}^n f_i$. By induction on $j$, any block of order $< j$ is either linearly dependent or spans $V_{j-1}$; thus lower terms from changes of coordinates, frame, or lifts from symmetric symbols to differential operators vanish modulo earlier rows.
+
+Along $B'$, omitting a unit column and computing in logarithmic derivatives, we see that this map is regular; since $Y$ is integral, the transformation law extends across rank-drop points of $Y \setminus B'$. We obtain a generically nonzero global map
+\[
+  L \longrightarrow \det\bigl(\Omega^1_Y(\log B')\bigr) \otimes \bigotimes_{j \ge 2} \bigwedge^{r_j} \Sym^j \Omega^1_Y(\log B'),
+\]
+which for $n = 4$ is $L \to \det\Omega^1_Y(\log B') \otimes \Sym^2\Omega^1_Y(\log B')$.
+
+Restricting to a general smooth fiber $C$, since $\pi$ is smooth and $B'$ is \'etale over $T$, we have
+\[
+  0 \longrightarrow \OO_C \longrightarrow \Omega^1_Y(\log B')|_C \longrightarrow K_C(B) \longrightarrow 0.
+\]
+From this exact sequence, we have $\det\Omega^1_Y(\log B')|_C \simeq K_C(B)$ of degree $\chi > 0$, graded pieces of $\Sym^j \Omega^1_Y(\log B')|_C$ of degree $\le j\chi$, and graded pieces of $\bigwedge^{r_j}\Sym^j \Omega^1_Y(\log B')|_C$ of degree $\le j r_j \chi$. Passing to the least step of the filtration containing the image of $L|_C$, we obtain a nonzero map into a line bundle of degree at most
+\[
+  \Bigl(1 + \sum_{j \ge 2} j r_j\Bigr)\chi \le c_{n-1}\chi,
+\]
+and we conclude that $d \le c_{n-1}\chi$.
+
+We deduce finiteness of distinct spanning images of bounded degree with $d > c_{n-1}\chi$ from Chow varieties. Integral projective curves in $X$ of bounded degree lie in finitely many finite-type components of the Chow variety (of multiplicity $1$ with irreducible support). If we had infinitely many such images, their closure would contain a positive-dimensional irreducible component in which they are dense. Spreading the generic curve, its normalization, and its reduced marked support over a dense open subset, we keep $(d, g, b)$ constant and find a moving family with $d > c_{n-1}\chi$, a contradiction. Here finiteness governs images, while covers and reparameterizations of a fixed image may still vary.
+\end{proof}
+
+\section{Three marks on the line, pencil covers, and arbitrary genus}\label{sec:three-marks}
+
+We next treat three marked points ($b = 3$): first on $\PP^1$ and pencil covers for all $n$, and then in arbitrary genus for five and six terms.
+
+\subsection{Three marks on \texorpdfstring{$\PP^1$}{P1} and descent along a pencil}\label{sec:three-line}
+
+Over $\QQ$, Bruin~\cite[Theorem~7.6.4, p.~49]{Bru95} ruled out degree $6$ for five terms supported on $\{0, 1, \infty\}$. Over any characteristic-zero field, we deduce the sharp bound $d \le 2n - 3$ from the real hyperplane theorem of Lebl and Peters~\cite[Theorem~2.4]{LP11} by rational coefficient projection.
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-line}]
+Consider first $C = \PP^1$ and $b = 3$. Choose linear forms $X, Y, Z$ defining the three marks with $X + Y + Z = 0$. Each section $f_i$ is a nonzero scalar times a degree-$d$ monomial in $X, Y, Z$.
+
+Viewing $X, Y, Z$ as independent variables and grouping terms with identical exponent triples, we obtain a homogeneous polynomial
+\[
+  P(X, Y, Z) = \sum_\alpha c_\alpha X^{\alpha_1} Y^{\alpha_2} Z^{\alpha_3}
+\]
+with $N \le n + 1$ distinct monomials. No group has total coefficient zero. Indeed, a proper zero group is a vanishing proper subsum, while a single group for all terms contradicts $b = 3$ and basepoint freeness. By construction, $P$ vanishes on $X + Y + Z = 0$, its monomials have no nonconstant common factor, and its projective degree in~\cite{LP11} is $d$. If $P = P_1 + P_2$ were a disjoint sum of two nonzero polynomials vanishing on $X + Y + Z = 0$, the indices in $P_1$ would form a vanishing proper subsum. Thus $P$ is indecomposable.
+
+Let $W$ be the finite-dimensional $\QQ$-vector space spanned by the grouped coefficients $c_\alpha$. Since finitely many proper hyperplanes cannot cover $W^\vee$, we choose a $\QQ$-linear functional $\ell \colon W \to \QQ$ nonzero on every $c_\alpha$ and nonzero on at least one coefficient of each nonempty proper group subsum on $Z = -X - Y$. Applying $\ell$ to each coefficient (which commutes with $Z = -X - Y$ by the integer binomial theorem), we find a polynomial over $\QQ \subset \RR$ with the same support, degree $d$, and indecomposability. Since no two-monomial polynomial with no common factor can vanish on $X + Y + Z = 0$ for $d > 0$, we have $N \ge 3$. From~\cite[Theorem~2.4]{LP11}, we have
+\[
+  d \le 2N - 5 \le 2n - 3.
+\]
+
+For sharpness, set $z := t(1 - t)$, $P_0 := 2$, $P_1 := 1$, and
+\[
+  P_j := P_{j-1} - z P_{j-2} \qquad (j \ge 2).
+\]
+By induction, we have $P_j = t^j + (1 - t)^j$ with alternating nonzero coefficients in degrees $0, \dots, \lfloor j/2 \rfloor$. Substituting $j = 2n - 3$, we write $t^j + (1 - t)^j$ as a linear combination of $1, z, \dots, z^{n-2}$ with all coefficients nonzero. Since the powers of $z$ are independent and $t^j$ is not fixed by $t \mapsto 1 - t$, we obtain a circuit of degree $2n - 3$ on $\{0, 1, \infty\}$. For $n = 6$, we have
+\[
+  t^9 + (1 - t)^9 = 1 - 9z + 27z^2 - 30z^3 + 9z^4.
+\]
+
+Now let $C$ be a smooth projective curve and let $u \in k(C)$ be nonconstant of degree $e$ such that every ratio $f_i/f_0$ has a positive power equal to a scalar times a Laurent monomial in $u$ and $1 - u$. Set $K := k(u)$ and $F := K(f_1/f_0, \dots, f_n/f_0)$. Since $k$ contains all roots of unity and powers of all ratios lie in $K$, the extension $F/K$ is finite abelian, and each $f_i/f_0$ is an eigenvector for $\mathrm{Gal}(F/K)$. In
+\[
+  1 + \sum_{i=1}^n \frac{f_i}{f_0} = 0,
+\]
+each eigenspace sum vanishes separately. By nondegeneracy, we have $f_i/f_0 \in K$ for all $i$.
+
+By the power hypothesis, every $f_i/f_0$ is a unit off $\{0, 1, \infty\}$ on $\PP^1_u$. Clearing poles and common zeros, we obtain a map $\PP^1_u \to X$ with boundary in $\{0, 1, \infty\}$. All three points occur, since functions supported on at most two points are powers of one coordinate and cannot satisfy a nondegenerate relation of degree $d > 0$. We conclude that $C \to X$ factors through $u \colon C \to \PP^1_u$ with $B = u^{-1}(\{0, 1, \infty\})_{\mathrm{red}}$. By Riemann--Hurwitz, we have $\chi = 2g(C) - 2 + |B| \ge e$, and therefore
+\[
+  d \le (2n - 3)e \le (2n - 3)\chi.
+\]
+\end{proof}
+
+\begin{remark}[Pointwise valuations and descent criteria]
+For $n = 6$, from Whatley's valuation bound~\cite[Theorem~1]{Wh26} we have orders at most $(0, 0, 1, 3, 5, 7, 9)$ at each mark. Summing only gives $7d \le 75$ (which still allows $d = 10$), whereas from~\cite[Theorem~2.4]{LP11} we have $d \le 9$.
+
+We have the power hypothesis for $d \le (2n - 3)\chi$ in either of two cases:
+\begin{enumerate}
+\item $|B| = 3$ with $u, 1 - u$ units off $B$;
+\item multiplicative rank $2$ with three pairwise nonproportional sections linearly dependent (for nonspanning tuples when $n \ge 3$).
+\end{enumerate}
+\end{remark}
+
+\subsection{Three marks in arbitrary genus}\label{sec:three-genus}
+
+For Theorem~\ref{thm:three-genus}, we prove the five-term case by a short pigeonhole count. For six terms ($n = 5$), we drop $10\chi$ to $9\chi$ by contradiction: we form a rational map $(w, G) \colon C \to \PP^1 \times \PP^1$ from a ratio of logarithmic differentials $w$ and a weight-$0$ Wronskian ratio $G = Q/P^2$ ($6 - 2\cdot 3 = 0$), and we compare the bidegree $(T, R)$ of its image with the Puiseux branch contact at the two special fibers.
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-genus}(1): five terms]
+At each of the three marks, by~\eqref{eq:coord-subspace} we sort the orders as
+\[
+  (0, 0, a, b', c), \qquad a \le \chi, \qquad b' \le 3\chi,
+\]
+breaking ties arbitrarily. Discarding every column occupying the largest slot $c$ in at least one row, we remove at most three of the five columns and keep at least two. Since there are three rows, some remaining column hits the $b'$ slot at most once, and we have
+\[
+  d \le 3\chi + \chi + \chi = 5\chi.
+\]
+Equality holds on $\PP^1$ by Theorem~\ref{thm:three-line}.
+\end{proof}
+
+To prove Theorem~\ref{thm:three-genus}(2), we first reduce to a birational cyclic order array and construct the map $(w, G) \colon C \to \PP^1 \times \PP^1$. If $C \to X$ is not birational onto its image, we pass to the smooth normalization of the image. Its boundary has reduced preimage equal to the original three marks and contains at least three points (Section~\ref{sec:wronskian-basics}), so it has three points. Under a degree-$N$ cover, $d$ scales by $N$ and by Riemann--Hurwitz $\chi$ grows by at least $N$, so the ratio $d/\chi$ cannot decrease downstairs. We may assume that $C \to X$ is birational, and that the coordinate ratios generate $k(C)$.
+
+Here $\chi = 2g(C) + 1$. Assume for contradiction that $d = 9\chi + h$ with $h \ge 1$. By~\eqref{eq:coord-subspace}, the sorted orders in each row lie below $(0, 0, \chi, 3\chi, 6\chi, 10\chi)$, and we have $d \le 10\chi$. Discarding every column occupying the $10\chi$ slot in at least one row, we keep at least three columns. Each sums to $d > 9\chi$, and none can miss the $6\chi$ slot ($3 \cdot 3\chi = 9\chi < d$) or the $3\chi$ slot ($6\chi + 2\chi = 8\chi < d$).
+
+Three columns therefore remain, each using one $6\chi$ slot, one $3\chi$ slot, and one positive $\chi$ slot, and the three removed columns are pure of degree $d$. Labeling the marks $P_1, P_2, P_3$ and sections $U, V, W, I, J, K$ with $l$ the smallest of the three small orders and cyclic interior entries, we have
+\begin{equation}\label{eq:a3-array}
+\begin{array}{c|cccccc}
+  \text{mark} & U & V & W & I & J & K \\
+  \midrule
+  P_1 & d & 0 & 0 & a & f & j \\
+  P_2 & 0 & d & 0 & b & g_1 & k_1 \\
+  P_3 & 0 & 0 & d & c & m & l
+\end{array}
+\end{equation}
+From column sums and the choice of $l$, we have
+\begin{equation}\label{eq:a3-ranges}
+  0 < l \le a, g_1 \le \chi, \qquad
+  b, j, m \in (2\chi, 3\chi], \qquad
+  c, f, k_1 \in (5\chi, 6\chi],
+\end{equation}
+and subtracting column sums yields
+\begin{equation}\label{eq:a3-gaps}
+  3\chi - j \le l - h, \qquad 6\chi - f \le g_1 - h.
+\end{equation}
+
+Set $B := P_1 + P_2 + P_3$. For any $r$ sections, let $W_r \in H^0(C, K_C(B)^{\binom{r}{2}})$ be their ordinary $r$-column Wronskian divided by their product, and define
+\begin{equation}\label{eq:a3-wG}
+  w := \frac{\dlog(U/V)}{\dlog(W/V)}, \qquad
+  P := W_3(V, W, I), \qquad Q := W_4(V, W, I, K), \qquad G := \frac{Q}{P^2}.
+\end{equation}
+The two logarithmic differentials lie in $H^0(C, K_C(B))$ with distinct residue vectors on $B$, and we have $\deg w \le \chi$. Since $P$ has weight $3$ and $Q$ has weight $6$, the ratio $G = Q/P^2$ is a rational function on $C$. At $P_1$, substituting $V + W + I = -U - J - K$ for the $V$-column in $P$, we have $\ord_{P_1} P = j$. Substituting $-U - J$ in $Q$, we have $\ord_{P_1} Q = f$. Canceling common zeros at $P_1$, we have
+\begin{equation}\label{eq:a3-degG}
+  \deg G \le \max\bigl(2(3\chi - j),\, 6\chi - f\bigr).
+\end{equation}
+At $P_2$ and $P_3$, the columns of $P$ and $Q$ already have distinct orders, and $G$ is regular and nonzero there.
+
+We record the local formal-series verification as a lemma proved in Appendix~\ref{app:six-term}.
+
+\begin{lemma}[Local approximation and index preservation for six terms]\label{lem:six-term-local}
+In the birational setup~\eqref{eq:a3-array}--\eqref{eq:a3-degG} with $d = 9\chi + h$ ($h \ge 1$), let $C_0$ be the normalization of $(w, G)(C) \subset \PP^1 \times \PP^1$, and let $t$ denote a formal local parameter on $C$ at $P_3$ or $P_2$. Then:
+\begin{enumerate}
+\item $G$ is nonconstant and we have $g_1 \le \deg G \le 2(l - h)$ (in particular, $l \ge 2$).
+\item Near $P_3$ (with local $w$-coordinate $x := w$ of order $q = l$) and near $P_2$ (with $x := 1 - w$ of order $q = g_1$), $G$ agrees with a polynomial in $x$ modulo $t^u$ (with $u = m$ at $P_3$ and $u = b$ at $P_2$).
+\item The map $C \to C_0$ has ramification index $e = 1$ at $P_2$ and at $P_3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-genus}(2): six terms]
+Assume for contradiction that $d = 9\chi + h$ with $h \ge 1$, and pass to the birational setup~\eqref{eq:a3-array}--\eqref{eq:a3-degG}. Let $C_0$ be the normalization of $(w, G)(C) \subset \PP^1 \times \PP^1$, and set $R := \deg_{C_0}(w)$ and $T := \deg_{C_0}(G)$. From Lemma~\ref{lem:six-term-local}, we have $l \le R \le \chi$, $T \le 2(l - h)$, and $e = 1$ for $C \to C_0$ at $P_2$ and $P_3$. Since the irreducible bihomogeneous equation of the image of $C_0$ in $\PP^1 \times \PP^1$ has bidegree $(T, R)$ in $(w, G)$, its separable binary discriminant in $G$ is nonzero and has degree $(2R - 2)T$ in $w$.
+
+We choose a projective coordinate on the $G$-line with no poles on the fibers over $w = 0$ (the image of $P_3$) and $w = 1$ (the image of $P_2$). Under this M\"obius change, we scale the discriminant by a nonzero constant, make the $G^R$-coefficient a unit at $w = 0, 1$, and keep the polynomial approximation in $x$ from Lemma~\ref{lem:six-term-local}(2) modulo $t^u$.
+
+At each fiber, $w$ has ramification index $q$ on $C_0$ ($q = l$ at $P_3$, $q = g_1$ at $P_2$), and the $q$ distinct Puiseux roots of $G$ agree modulo $x^{u/q}$. Each of the $\binom{q}{2}$ squared differences has order at least $2u/q$, so at each fiber we have total order at least $\binom{q}{2}\cdot (2u/q) = (q - 1)u$, while all other root differences have nonnegative order. Summing over both fibers, we obtain
+\[
+  (g_1 - 1)b + (l - 1)m \le (2R - 2)T \le 4(\chi - 1)(l - h).
+\]
+Since $b, m > 2\chi$ and $g_1 \ge l \ge 2$, we have $(g_1 - 1)b + (l - 1)m > 4\chi(l - 1)$, whereas for $h \ge 1$ we have $4(\chi - 1)(l - h) < 4\chi(l - 1)$. We obtain a contradiction, and therefore $d \le 9\chi$.
+\end{proof}
+
+\section{Five-term circuits of multiplicative rank at most two}\label{sec:rank-two}
+
+We now prove Theorem~\ref{thm:rank-two}: for any five-term circuit whose coordinate ratios have multiplicative rank at most $2$, we have $d \le 5\chi$ in every genus and for any $b$.
+
+Consider the five columns of the order array $(\ord_P f_i)_{P \in B}$. They are distinct since proportional sections would make four of them dependent, and each column is nonnegative with sum $d$. By the divisor map, the affine dimension of the five columns over $\QQ$ equals the multiplicative rank. Since every row has at least two zeros and one positive entry, the five columns are not collinear, and we have affine dimension $2$.
+
+In this affine plane, each row defines a nonnegative nonconstant affine function that vanishes at two or more of the five points and cuts out an edge of their convex hull. Rows on the same edge are positive scalar multiples as affine functions, and we merge them by adding rows.
+
+Since proportional rows attain their minima on the same columns, in the merged array we keep affine dimension $2$, column sums $d$, and for any distinct columns $P_1, P_2, P_3$ the overlap bounds from~\eqref{eq:coord-subspace}:
+\[
+  \mathrm{overlap}(P_1, P_2) \le 3\chi, \qquad
+  \mathrm{overlap}(P_1, P_2, P_3) \le \chi,
+\]
+where we write \emph{overlap} for the sum of rowwise minima of the chosen columns. In particular, in every row the third and fourth smallest entries are at most $\chi$ and $3\chi$. Since the convex hull has at most five edges, we have at most five merged rows; when we have at most three merged rows, we obtain $d \le 5\chi$ by the pigeonhole proof of Theorem~\ref{thm:three-genus}(1). We are left with two planar cases, four merged rows (a quadrilateral) or five merged rows (a pentagon), shown in Figure~\ref{fig:rank-two}.
+
+\begin{figure}[t!]
+\centering
+\resizebox{0.76\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{newdark}{RGB}{14,88,46}
+  \definecolor{priorpale}{RGB}{204,236,214}
+  \definecolor{navy}{RGB}{24,68,122}
+  \definecolor{softblue}{RGB}{224,236,248}
+  \definecolor{amber}{RGB}{184,116,12}
+
+  \begin{scope}[yshift=5.55cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.30) {(a) Four merged rows: quadrilateral $AC$--$AD$--$BD$--$BC$ (\S\ref*{sec:four-merged})};
+    \coordinate (AC) at (2.0, 0.75);
+    \coordinate (AD) at (7.4, 0.55);
+    \coordinate (BD) at (8.4, 3.25);
+    \coordinate (BC) at (3.1, 3.55);
+    \coordinate (M)  at (5.1, 2.15);
+    \coordinate (P)  at (5.75, 3.40);
+    \coordinate (Q)  at (7.90, 1.90);
+
+    \fill[softblue!65] (AC) -- (AD) -- (BD) -- (BC) -- cycle;
+    \draw[navy, very thick] (AC) -- (AD) -- (BD) -- (BC) -- cycle;
+
+    \node[anchor=north, font=\scriptsize, text=navy] at (4.7, 0.52) {$B = 0$};
+    \node[anchor=east, font=\scriptsize, text=navy] at (2.35, 2.20) {$D = 0$};
+    \node[anchor=south, font=\scriptsize, text=navy] at (5.75, 3.60) {$A = 0$};
+    \node[anchor=west, font=\scriptsize, text=navy] at (8.10, 1.85) {$C = 0$};
+
+    \foreach \pt/\lbl/\pos in {AC/AC/below left, AD/AD/below right, BC/BC/above left} {
+      \fill[newdark] (\pt) circle (2.8pt);
+      \node[\pos=2pt, font=\scriptsize\bfseries] at (\pt) {$\lbl$};
+    }
+    \fill[amber] (BD) circle (2.8pt);
+    \node[above right=2pt, font=\scriptsize\bfseries, text=amber!90!black] at (BD) {$BD$};
+
+    \fill[navy] (M) circle (2.4pt);
+    \node[below=3pt, font=\scriptsize] at (M) {$M$ ($4$-vertex case)};
+    \fill[amber!90!black] (P) circle (2.4pt);
+    \node[below=3pt, font=\scriptsize, text=amber!85!black] at (P) {$P$};
+    \fill[amber!90!black] (Q) circle (2.4pt);
+    \node[left=3pt, font=\scriptsize, text=amber!85!black] at (Q) {$Q$};
+  \end{scope}
+
+  \begin{scope}[yshift=0.0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.72) {(b) Five merged rows: pentagon normalized on smallest triangle $ABC$ (\S\ref*{sec:five-merged})};
+    \coordinate (B) at (2.4, 0.70);
+    \coordinate (A) at (5.4, 0.70);
+    \coordinate (C) at (2.4, 3.15);
+    \coordinate (D) at (5.6, 3.90);
+    \coordinate (E) at (7.5, 2.30);
+
+    \fill[softblue!50] (B) -- (A) -- (E) -- (D) -- (C) -- cycle;
+    \fill[priorpale!90] (B) -- (A) -- (C) -- cycle;
+    \draw[newdark, dashed, thick] (A) -- (C);
+    \draw[navy, very thick] (B) -- (A) -- (E) -- (D) -- (C) -- cycle;
+
+    \node[font=\scriptsize\bfseries, text=newdark] at (3.42, 1.50) {min area};
+    \foreach \pt/\lbl/\pos in {B/{B=(0,0)}/below left, A/{A=(1,0)}/below right, C/{C=(0,1)}/above left, D/{D=(y,1+\mu y)}/above, E/{E=(1+\nu x,x)}/right} {
+      \fill[navy] (\pt) circle (2.7pt);
+      \node[\pos=2pt, font=\scriptsize\bfseries] at (\pt) {$\lbl$};
+    }
+    \node[anchor=north, font=\scriptsize, text=navy!80!black] at (3.90, 0.62) {$AB$};
+    \node[anchor=east, font=\scriptsize, text=navy!80!black] at (2.28, 1.92) {$BC$};
+    \node[anchor=south, font=\scriptsize, text=navy!80!black] at (3.95, 3.62) {$CD$};
+    \node[anchor=west, font=\scriptsize, text=navy!80!black] at (6.60, 1.38) {$EA$};
+    \node[anchor=south west, font=\scriptsize, text=navy!80!black] at (6.65, 3.18) {$DE$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Affine-plane geometry of the five order columns in Theorem~\ref{thm:rank-two}. In~(a), four merged rows cut out a quadrilateral whose vertices are named by their two positive entries; overlap bounds with $BD$ (or between $P$ and $Q$) force $d \le 5\chi$. In~(b), we normalize the smallest consecutive triangle $ABC$ to the unit right triangle; this forces $\mu, \nu > 1$ and contradicts the minimum row entry on $DE$.}
+\label{fig:rank-two}
+\end{figure}
+
+In each planar case, assuming $d > 5\chi$ contradicts the overlap bounds (Appendix~\ref{app:rank-two}). For four merged rows (Section~\ref{sec:four-merged}), we see that the fifth column either overlaps a vertex $BD$ by more than $3\chi$, or determines two open-edge points $P$ and $Q$ with overlap exceeding $3\chi$. For five merged rows (Section~\ref{sec:five-merged}), we rescale every column sum to $5$ and normalize the smallest consecutive triangle $ABC$ to the unit right triangle; we then have $\mu, \nu > 1$ and all three positive entries of row $DE$ exceed $2$. Sharpness holds on $\PP^1$ via
+\[
+  t^5 + (1 - t)^5 = 1 - 5t(1 - t) + 5t^2(1 - t)^2.
+\]
+
+\begin{remark}[Torsion consequence for four marks]\label{rem:rank3-torsion}
+If a five-term circuit has four marks and $d > 5\chi$, then by Theorem~\ref{thm:rank-two} we have multiplicative rank $3$. The principal divisors of coordinate ratios therefore span all rational degree-$0$ divisors supported on the four marks, and every difference of two marks is torsion in the Jacobian of $C$. We use this in Section~\ref{sec:four-elliptic} and Appendix~\ref{app:reductions}.
+\end{remark}
+
+\section{Four marks on the rational line}\label{sec:four-marks}
+
+With $\chi = 1$ settled by Theorem~\ref{thm:three-line}, we treat $\chi = 2$: four marks on $\PP^1$. Take a five-term circuit on $\PP^1$ with marks $\{0, 1, \infty, \lambda\}$, and sort each row as $(0, 0, a, b, c)$.
+
+By Section~\ref{sec:wronskian-basics}, we have $W_{\mathrm{div}} \in H^0\bigl(\PP^1, K_{\PP^1}(B)^6 \otimes \OO(-d)\bigr)$ of degree $12 - d$. At each mark, omitting one unit column and expanding the $4 \times 4$ determinant, we have vanishing order $\ge 6 - E(0, a, b, c)$~\cite[p.~3]{Gr26}. We therefore have $d \le 12$ and total greedy defect $\le 12 - d$. Each section takes the form
+\[
+  f_i(z) = c_i\, z^{i_0}(z - 1)^{i_1}(z - \lambda)^{i_\lambda},
+\]
+with order $d - i_0 - i_1 - i_\lambda$ at $\infty$. Letting $T(\lambda)$ be the $(d + 1) \times 5$ coefficient matrix in ascending powers of $z$, we have a circuit if and only if $\rk T(\lambda) = 4$ with every four columns independent.
+
+In Appendix~\ref{app:four-mark}, we carry out the exact search over all valid order arrays for $d \in \{12, 11, 10\}$. In Section~\ref{app:four-hand}, we also give an independent hand reduction showing that for $d \in \{11, 12\}$ the cross-ratio $\lambda$ lies in an explicit finite set of degree $\le 2$ over $\QQ$. We find no circuit at $d \in \{11, 12\}$. At $d = 10$, we find $18$ labeled solutions, all with $\lambda \in \{-1, 2, 1/2\}$, falling into two symmetry classes. Each is a pullback along $z = t^2$ of a degree-$5$ identity on $\{0, 1, \infty\}$. Since each degree-$10$ class has only three marks on its image normalization, we have $d \le 9$ and $d/\chi \le 9/2$ for every four-marked image normalization, proving Theorem~\ref{thm:four-marks}(1).
+
+\section{Finite algebraic reductions: five rational and four elliptic marks}\label{sec:reductions}
+
+With $\chi \le 2$ settled, the first open five-term cases above $d = 5\chi$ in genera $0$ and $1$ are $\chi = 3$ ($b = 5$ on $\PP^1$, $d \in \{16, 17, 18\}$) and $\chi = 4$ ($b = 4$ on genus-one $E$, $d \in \{21, 22, 23, 24\}$). In Theorem~\ref{thm:reductions}, we reduce both cases to explicit finite polynomial systems over $\QQ$. We give the proofs in Appendix~\ref{app:reductions}.
+
+\subsection{Five rational marks}\label{sec:five-rational}
+
+For a five-term circuit on $\PP^1$ with $b = 5$ ($\chi = 3$) and $d > 15$, from Section~\ref{sec:wronskian-basics} we have $d \in \{16, 17, 18\}$ and total greedy defect $\le 18 - d \le 2$. Since pair overlaps are at most $9$, we have $\deg(f_i/f_j) \ge d - 9 \ge 7$ for all $i \neq j$, and at least three rows are strict ($0 < a < b < c$).
+
+Fix a strict row at $z = 0$ and write the five sections up to scale as
+\begin{equation}\label{eq:five-rat-form}
+  F_i(z) = z^{n_i} \prod_{j=1}^4 (1 + x_j z)^{m_{ji}}, \qquad
+  (n_0, \dots, n_4) = (0, 0, a, b, c),
+\end{equation}
+where $m_{ji}$ are the orders at the other four marks (with one $x_j = 0$ for $\infty$). Since columns $i = 0, 1$ are distinct with sum $d$, the set $S := \{j \in \{1, 2, 3, 4\} : m_{j,0} > m_{j,1}\}$ is nonempty and proper. Choosing $j_0 \notin S$ and $j_1 \in S$, we set $x_{j_0} = 0$ and $x_{j_1} = 1$ and call the remaining two variables $x, y$. Under $w := -1/z$, the three fixed marks sit at $(0, 1, \infty)$ and the two free marks at $(x, y)$, matching Theorem~\ref{thm:reductions}(1). Letting $T(x, y)$ be the $(d + 1) \times 5$ coefficient matrix in degrees $0, \dots, d$ and omitting one unit column, we have a $4 \times 4$ unitriangular block on rows $\{0, a, b, c\}$. For each $r \notin \{0, a, b, c\}$, the $5 \times 5$ minor $D_r(x, y)$ on rows $\{0, a, b, c, r\}$ has total degree $\le r$, and all $D_r$ vanish if and only if $\rk T = 4$.
+
+We bound the joint field degree of $(x, y)$ over $\QQ$ using two lemmas: a nonzero minor of degree at most $5$ (Lemma~\ref{lem:five-deg5}) and infinitesimal rigidity (Lemma~\ref{lem:five-rigid}). Rigidity holds since any first-order deformation either yields a nonzero Wronskian section of degree $\le 12 - d < 0$ or induces a global vector field $\beta\,\partial_z \in H^0(\PP^1, T_{\PP^1})$ vanishing at the three fixed marks.
+
+\begin{lemma}[Existence of a nonzero test of degree at most $5$]\label{lem:five-deg5}
+For every valid order array with $d \in \{16, 17, 18\}$, at least one strict row has a nonzero minor $D_r$ with $r \le 5$ (and total degree at most $5$).
+\end{lemma}
+
+\begin{lemma}[Infinitesimal rigidity]\label{lem:five-rigid}
+At every valid point $(x, y)$ of a five-term circuit on $\PP^1$ with five marks and $d \in \{16, 17, 18\}$, the Jacobian of the minors $\{D_r\}$ has rank $2$.
+\end{lemma}
+
+In Section~\ref{sec:five-rational-proof}, we prove Lemmas~\ref{lem:five-deg5}--\ref{lem:five-rigid} and deduce Theorem~\ref{thm:reductions}(1) by B\'ezout's theorem. Stripping every shared component from a degree-$\le 5$ minor $F = D_r$ (none can hit an isolated reduced valid point) and intersecting with a transverse combination $G$ of degree at most $d$, we obtain
+\[
+  \#\{(x, y) \text{ valid}\} \le \deg(F)\deg(G) \le 5d \le 90,
+\]
+bounding the joint field degree of $(x, y)$ over $\QQ$ by $5d \le 90$.
+
+\subsection{Four elliptic marks}\label{sec:four-elliptic}
+
+For a five-term circuit on a genus-one curve $E$ with four marks ($b = 4$, $\chi = 4$) and $d > 20$, by Section~\ref{sec:wronskian-basics} we have $d \in \{21, 22, 23, 24\}$. By Remark~\ref{rem:rank3-torsion}, the columns of the $4 \times 5$ order array $M$ have rank $4$ over $\QQ$. Choosing four independent columns as a $4 \times 4$ block $A$ and setting $N := |\det A| \le d^4$, we pick an origin $O \notin \{P_1, \dots, P_4\}$ with $L \simeq \OO_E(dO)$ and obtain $[N]P_i = 0$ for all four marks in $(E, O)$.
+
+We represent $(E, O)$ by the affine Weierstrass family
+\[
+  Y^2 = X^3 + aX + v, \qquad
+  (a = 1,\; 4 + 27v^2 \neq 0) \quad \text{or} \quad (a, v) = (0, 1),
+\]
+and differentiate the Riemann--Roch basis $X^i Y^j$ ($2i + 3j \le d$) along the nowhere-vanishing vector field $\delta := 2Y\,\partial_X + (3X^2 + a)\,\partial_Y$. We cut out all valid configurations on finitely many explicit Zariski-open $\QQ$-charts in at most nine variables, with an unconditional finiteness proof via Theorem~\ref{thm:four-marks}(2) and an explicit joint field-degree bound $405\,d^{10}$ ($81\,d^8$ at $j$-invariant $0$). We give the proof in Section~\ref{sec:four-elliptic-proof}.
+
+\section{Symmetry obstructions and equivariant three-value covers}\label{sec:symmetry-equivariant}
+
+In Theorem~\ref{thm:sym-equiv}, we show that symmetry or equivariant cover structure breaks the five-term ceiling $6\chi$ across the $(0, 5)$ and $(1, 4)$ frontier regimes and over arbitrary-genus three-value Galois covers. We prove all three parts in Appendix~\ref{app:symmetry}.
+
+\subsection{Symmetry of a five-marked rational tuple and elliptic \texorpdfstring{$2$}{2}-torsion}\label{sec:symmetry}
+
+For a five-term circuit on $\PP^1$ with five marks and $d > 15$, the map $\PP^1 \to X$ is birational (a nontrivial cover would have $\chi \le 1$ and $d/\chi > 5$ downstairs, against Theorem~\ref{thm:three-line}). Any subgroup $H \le \Aut(\PP^1)$ permuting the five projective section classes acts faithfully on marks and on terms. Every nonidentity element has order in $\{2, 3, 4, 5\}$.
+
+In Section~\ref{sec:symmetry-proof}, we rule out orders $4$, $5$, and $3$ unconditionally by hand. Order $4$ violates the defect bound $18 - d \le 2$ at its fixed mark, order $5$ conflicts with chord-length moduli on a regular pentagon, and order $3$ restricts us to $d = 16$ and contradicts Newton's identities on the mod-$3$ projection
+\[
+  \Phi(Y) = c_2 + c_5 Y + c_8 Y^2 + c_{11} Y^3 + c_{14} Y^4
+\]
+of a cycled polynomial. Thus $H$ is a $2$-group of exponent at most $2$ fixing at least one mark, and we have $|H| \le 2$ (Theorem~\ref{thm:sym-equiv}(1)). Since we assume a symmetry of the five-section tuple itself rather than of the mark set alone, the asymmetric systems of Section~\ref{sec:five-rational} remain open.
+
+For Theorem~\ref{thm:sym-equiv}(2), translating the origin on $E$ so that $[-1]$ fixes all four marks in the $E[2]$-translate, we see that the morphism descends through the double cover $E \to \PP^1$ branched at the four marks. By Theorem~\ref{thm:four-marks}(1), we have $d/2 \le 10$ and $d \le 20$ (sharp via double pullbacks of the degree-$10$ rational classes).
+
+\subsection{Equivariant three-value Galois covers}\label{sec:equivariant}
+
+Let $\pi \colon C \to \PP^1$ be a finite Galois cover branched over a subset of three points of $\PP^1$ with a deck-equivariant five-term circuit whose zero union $B$ lies over a single one of those three points. Factoring out the kernel of the permutation action on the five sections, we obtain a faithful Galois cover $Y \to \PP^1$ with deck group $G \le S_5$, inertia orders $(r, s, t)$, boundary size $b = |G|/t \ge 3$, descended degree $D$, and Euler characteristic $\chi' := 2g(Y) - 2 + b$.
+
+In Section~\ref{sec:equivariant-proof}, we prove $D \le 5\chi'$ on $Y$ (and $d \le 5\chi$ on $C$ by logarithmic Riemann--Hurwitz) in each case of Theorem~\ref{thm:sym-equiv}(3):
+\begin{itemize}
+\item \emph{Modular inertia ($r \mid 2$, $s \mid 3$):} We have $\chi' = |G|/6 \le b$. For $t \ge 3$, every mark contributes defect at least $1$, and we have
+\[
+  D \le 6\chi' - b \le 5\chi'.
+\]
+For $t \le 2$, the unique solution is $g(Y) = 0, t = 2, b = 3$ (Theorem~\ref{thm:three-genus}(1)).
+\item \emph{Abelian deck group $G \le S_5$:} We have $|G| \le 6$ and $t \le 2$. For $t = 2$ we have $b = 3$, and for $t = 1$ we obtain cyclic covers of $\PP^1$ with $b \in \{3, 4, 5, 6\}$. Here $b = 6$ incurs unmarked ramification at least $6$ at its two fixed points, and $b = 4$ reduces by hand to the impossible Diophantine quartic
+\[
+  w^4 - 64w^2 + 432 = 0.
+\]
+\end{itemize}
+
+\begin{remark}[Concrete examples]
+We may apply the modular case of Theorem~\ref{thm:sym-equiv}(3) to full-level modular curves $X(N)$ carrying a deck-equivariant tuple of modular units with the cusps as boundary fiber~\cite[Chapter~3]{DS05}. For Galois covers of signature $(2, 3, 7)$ with boundary over the index-$7$ branch point, we have no deck-equivariant five-term circuit, since $\Delta(2, 3, 7)$ has no nontrivial map into $S_5$ (so $G = \{1\}$ and $b = 1 < 3$). We also cover cyclic and Fermat covers with single-fiber boundary in the abelian case. For Fermat monomials with boundary over all three values, we apply Theorem~\ref{thm:three-line}.
+\end{remark}
+
+\section{Discussion}\label{sec:discussion}
+
+In this paper, we separate local differential walls from global curve geometry on the sum hyperplane $X \simeq \PP^{n-1}$. Locally, in Theorem~\ref{thm:jets} we prove that no universal regular logarithmic jet differential of any order $k$, no uniform sharpening of Granville's local radical weight $R_E$, and not even the full system of subspace Wronskian inequalities can drop below $c_n = \binom{n}{2}$.
+
+Globally, in every structured class we analyze, we drop strictly below $c_n$. For positive-dimensional families of distinct spanning images, we obtain $d \le c_{n-1}\chi$ for all $n \ge 3$. For three marks on $\PP^1$, we have the sharp linear law $d \le 2n - 3$.
+
+For three marks in arbitrary genus, we have $d \le 5\chi$ for five terms and $d \le 9\chi$ for six terms. For five-term circuits of multiplicative rank at most $2$, we have $d \le 5\chi$ for all $(g, b)$. We also break $6\chi$ for four rational marks, symmetric five-marked tuples on $\PP^1$, elliptic $E[2]$-translates, and modular or abelian three-value covers. Three concrete questions remain open.
+
+\begin{question}[Attaining $d = 9$ for four rational marks]
+In Theorem~\ref{thm:four-marks}(1), we proved that any five-term circuit whose four-marked source $\PP^1$ is the normalization of its image has $d \le 9$ ($d/\chi \le 9/2$). Does a four-marked rational image normalization of degree $d = 9$ exist, or do we have $d \le 8$?
+\end{question}
+
+\begin{question}[Residual finite systems for five rational and four elliptic marks]
+In Theorem~\ref{thm:reductions}, we reduced the two cases above $5\chi$ (five rational marks with $d \in \{16, 17, 18\}$ and four elliptic marks with $d \in \{21, 22, 23, 24\}$) to finite polynomial systems over $\QQ$. An exact search on those systems (or a hand elimination) would decide whether every five-term circuit with $(g, b) \in \{(0, 5), (1, 4)\}$ has $d \le 5\chi$.
+\end{question}
+
+\begin{question}[Closing the six-term three-mark gap]
+For six terms ($n = 5$) with three marks in arbitrary genus, in Theorem~\ref{thm:three-genus}(2) we broke $10\chi$ down to $9\chi$, whereas the rational Browkin--Brzezi\'nski curve achieves $7\chi$. Does every six-term three-mark circuit in arbitrary genus satisfy $d \le 7\chi$?
+\end{question}
+
+\appendix
+
+\section{Arithmetic local weights, saturated numerical model, and directional jet weights}\label{app:jets}
+
+This appendix proves parts~(2), (3), and~(4) of Theorem~\ref{thm:jets}.
+
+\subsection{Full local costs on actual solutions}\label{sec:local-costs-proof}
+
+For a primitive integer tuple $A = (A_0, \dots, A_n)$ with $\sum_{r=0}^n A_r = 0$, let $v_p(A)$ be its sorted $p$-adic valuations after dropping one $0$, and define
+\[
+  R := \sum_{p \mid \prod_{r=0}^n A_r} \log p, \qquad
+  R_E := \sum_{p \mid \prod_{r=0}^n A_r} E\bigl(v_p(A)\bigr) \log p,
+\]
+where $E(a) := c_n - \sum_{i=1}^n (a'_i - a_i) \in [0, c_n]$ is Granville's local weight~\cite[p.~3]{Gr26}.
+
+We use the Browkin--Brzezi\'nski family~\cite{BB94,Gr26} of degree $d = 2n - 3$ on $\PP^1$:
+\begin{equation}\label{eq:bb-family}
+  x^d + (1 - x)^d = 1 + \sum_{i=1}^{n-2} b_i \bigl(x(1 - x)\bigr)^i,
+  \qquad b_i = (-1)^i \frac{d}{d - i}\binom{d - i}{i} \in \ZZ \setminus \{0\}.
+\end{equation}
+Homogenizing~\eqref{eq:bb-family}, we obtain $n + 1$ sections of $\OO_{\PP^1}(d)$ with no common zero and no vanishing proper subsum. After dropping one zero at each mark, we have sorted orders
+\[
+  \text{at } 0, 1:\quad (0, 1, 2, \dots, n - 2, d), \qquad
+  \text{at } \infty:\quad (0, 1, 3, 5, \dots, 2n - 3).
+\]
+At $\infty$, the two degree-$d$ terms have order $0$ and each term of degree $j$ has order $d - j$. Each list is strictly increasing. Scaling by any integer $q \ge 1$, we have $a'_i = q a_i$ and $E(qa) = c_n$. In the discrete valuation ring as well, omitting one unit column and dividing by $\prod_{i=0}^n f_i$, we have a nonzero Vandermonde determinant on distinct exponents times units.
+
+\begin{proof}[Proof of Theorem~\ref{thm:jets}(2)]
+Substituting $x = 2^j$ in~\eqref{eq:bb-family} as $j$ runs through large primes, we obtain primitive integer tuples since every $b_i \in \ZZ \setminus \{0\}$ and the constant term $1$ appears.
+
+Away from $2$ and the finitely many primes dividing $\prod_{i=1}^{n-2} b_i$, every prime in the support divides $2^j - 1$ and carries a positive multiple of the order list at $x = 1$, where we have $E(qa) = c_n$. On the bad primes dividing $2\prod_i b_i$, from $0 \le E(a) \le c_n$ we have
+\[
+  |R_E - c_n R| \le c_n \sum_{p \mid 2\prod_i b_i} \log p = O_n(1).
+\]
+For every prime divisor $p \mid 2^j - 1$, $2$ has multiplicative order $j$ modulo $p$. We therefore have $p \ge j + 1$ and $R \to \infty$ as $j \to \infty$. Since each nonempty proper subsum of~\eqref{eq:bb-family} is a nonzero polynomial of degree at most $d$, it vanishes for only finitely many $j$. Dropping those finitely many primes, we have infinitely many primitive tuples with
+\[
+  R_E = c_n R + O_n(1) \qquad (R \to \infty).
+\]
+No uniform bound $R_E \le (c_n - \eta)R + O_n(1)$ can hold for any $\eta > 0$.
+\end{proof}
+
+A global loss still occurs on $\PP^1$: we have
+\[
+  W_{\mathrm{div}} \in H^0\bigl(\PP^1,\, K_{\PP^1}(\{0,1,\infty\})^{c_n} \otimes \OO(-d)\bigr)
+\]
+of degree $c_n - d = (n-2)(n-3)/2$, supported off $\{0, 1, \infty\}$ (a single unmarked zero for $n = 4$). Any improvement via unmarked ramification must control that unmarked divisor across arbitrary curves.
+
+\subsection{A saturated numerical model}\label{sec:numerical-model}
+
+Consider the numerical relaxation of the curve problem. Fix a genus $g$, a degree $d$, a rank-$n$ space $V$ of sections, and $b$ marked points, with a complete vanishing flag on $V$ at each mark $P$. For any nonzero constant subspace $U \subseteq V$ of dimension $r$, let $v_P(U)$ be the sum of its $r$ adapted vanishing orders at $P$, before subtracting $\binom{r}{2}$.
+
+For a curve $C$, the ordinary Wronskian of $U$ is a section of $L^r \otimes K_C^{\binom{r}{2}}$ of order $v_P(U) - \binom{r}{2}$ at $P$; dropping the nonnegative unmarked zeros, we obtain~\eqref{eq:subspace-relax}:
+\[
+  \sum_{P \in B} v_P(U) \le r d + \binom{r}{2}(2g - 2 + b)
+  \qquad \text{for every nonzero } U \subseteq V.
+\]
+We also require that every coordinate section have total degree $d$ on $B$ and that the unique sum relation hold in formal germs at every mark.
+
+\begin{proof}[Proof of Theorem~\ref{thm:jets}(3)]
+Let $V$ be the $n$-dimensional space spanned by $e_0, \dots, e_n$ with $\sum_{i=0}^n e_i = 0$, and set $b := (n+1)!/2$. Choose integers
+\[
+  0 < a_1 < \dots < a_{n-1}, \qquad
+  \sum_{i=1}^{n-1} a_i = \frac{(n+1)d}{b},
+\]
+and assign each distinct permutation of $(0, 0, a_1, \dots, a_{n-1})$ to one of the $b$ marks; at each mark, we realize the positive orders by local germs $u^{a_i}$, one zero by $1$, and the remaining zero by minus the sum of the other $n$ germs.
+
+We obtain a faithful local realization of $V$ obeying the sum relation. Omitting either zero, we obtain a basis with distinct leading orders. The vanishing subspace $F_\ell \subset V$ at any positive level $\ell$ is spanned by the symbols of order at least $\ell$, and by symmetry every coordinate has total degree $d$ over $B$. For any $n \ge 3$, we may choose $g = 1$, $d = c_n b$, and $a_i = (n+1)i$. For $n = 4$, we may also choose $g = 0$, $b = 60$, $d = 348$, and $(0, 0, 4, 10, 15)$, since
+\[
+  \frac{60 \cdot 29}{5} = 348 = 6(60 - 2).
+\]
+In every case we have $d = c_n(2g - 2 + b)$, saturating the full-space bound ($r = n$).
+
+We now verify~\eqref{eq:subspace-relax} for any $r$-dimensional subspace $U \subseteq V$. We have
+\[
+  v_P(U) = \sum_{\ell \ge 1} \dim(U \cap F_\ell),
+\]
+where $F_\ell$ is the span of a uniformly random $s$-subset of the coordinate symbols ($s \le n - 1$). We claim that coordinate subspaces maximize the average of $\dim(U \cap F_\ell)$ over $P \in B$.
+
+Let $l := n - r$ (the case $l = 0$ is trivial), and choose $l$ coordinate symbols with images forming a basis of $V/U$. Conditional on the random $s$-subset meeting this basis in $h$ fixed elements, the projected rank of $F_\ell$ in $V/U$ is at least $h$. When $h < l$, since all $n + 1$ projections sum to zero with unit coefficients on the basis, at least one of the other $n + 1 - l$ symbols projects outside the span of those $h$ basis elements, and we have
+\[
+  \Pr(\text{extra rank} \mid h) \ge \frac{s - h}{n + 1 - l}.
+\]
+When $U$ is a coordinate subspace, only one nonbasis symbol projects nontrivially (all others map to zero), achieving this lower bound. Subtracting projected rank from $s$, we see that coordinate subspaces maximize the average of $\dim(U \cap F_\ell)$. Summing over $\ell$, we prove the claim for $\sum_{P \in B} v_P(U)$.
+
+Now let $U$ be the coordinate subspace indexed by $I$ with $|I| = r$. At a mark $P$, level $\ell$ adds one extra dimension to $U \cap F_\ell$ beyond $\{e_i : i \in I,\, \ord_P(e_i) \ge \ell\}$ if and only if $\min_{i \notin I} \ord_P(e_i) \ge \ell$, so we have
+\[
+  v_P(U) = \sum_{i \in I} \ord_P(e_i) + \min_{i \notin I} \ord_P(e_i).
+\]
+At any positive level with $k \ge 2$ symbols of order $< \ell$, the fraction of marks with all $k$ in $I$ is $\binom{r}{k}/\binom{n+1}{k}$. Comparing with $r = n$ for $k \ge 2$, we have
+\[
+  \frac{\binom{r}{k}}{\binom{n}{k}} \le \frac{\binom{r}{2}}{\binom{n}{2}} = \frac{\binom{r}{2}}{c_n}
+\]
+(which we read as $0$ for $k > r$). For $r = n$, the outside minimum is the single omitted entry with sum $d$ over $B$. Summing over $\ell$, we have
+\[
+  \sum_{P \in B} v_P(U) \le r d + \binom{r}{2}\frac{d}{c_n} = r d + \binom{r}{2}(2g - 2 + b),
+\]
+proving~\eqref{eq:subspace-relax} for all $1 \le r \le n$. Thus from~\eqref{eq:subspace-relax} alone we cannot lower $c_4 = 6$ to $5$.
+\end{proof}
+
+From these models, we obtain separate formal neighborhoods at each mark. When we ask for a global curve realizing all marks at once, we have much stronger bounds (Sections~\ref{sec:rigidity}--\ref{sec:symmetry-equivariant}).
+
+\subsection{Directional weights for higher-dimensional jets}\label{sec:directional-weights}
+
+Fix $1 \le q \le n - 1$ and set $l := n - q + 1$. Splitting one coordinate of an $(l+1)$-term circuit into $q$ nonzero multiples summing to that coordinate, we study regular polynomial logarithmic jet tests on $(X, D)$ in $q$ variables $(t_1, \dots, t_q)$. Recall that we define the \emph{directional weight} of a test as the maximum weight in any single variable (with the other $q - 1$ weights set to $0$) over all invertible linear changes of $(t_1, \dots, t_q)$. A Taylor coefficient of multi-index $\alpha = (\alpha_1, \dots, \alpha_q)$ has first-direction weight $\alpha_1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:jets}(4)]
+Let $z = (Z_0, \dots, Z_l)$ be a univariate logarithmic curve jet in the $(l+1)$-term sum hyperplane. Splitting its last coordinate via $q$ nonvanishing formal multipliers summing to $1$ (parameterized near a fixed split by $t_2, \dots, t_q$), we write
+\[
+  Z_l = \sum_{j=1}^q u_j(t_2, \dots, t_q)\, Z_l, \qquad
+  \sum_{j=1}^q u_j = 1.
+\]
+We obtain a map into $X$ linear in the $l + 1$ coordinates with pullback $\OO_X(1) \mapsto \OO(1)$.
+
+Since $u_1, \dots, u_q$ do not depend on $t_1$, the logarithmic Taylor coefficients in $t_1$ are polynomials in those of $z$ of weight at most the original first-direction weight. Since every $u_j$ is a unit, we extend the map in logarithmic coordinates over every boundary branch. Specializing $t_2, \dots, t_q$, we see that any $q$-variable test of twist $-a$ and directional weight $< a c_l$ restricts to a univariate regular test of twist $-a$ with all homogeneous pieces of weight $< a c_l$. By Theorem~\ref{thm:jets}(1), every piece vanishes, so even finite collections of tests of directional weight $< a c_l$ vanish on all split families.
+
+To attain directional weight $a c_l$, we form the $n \times (n-1)$ matrix of normalized multi-index Taylor columns from the $q$ first-order columns and one pure $t_1$-derivative column of each order $2, \dots, l - 1$; from its signed maximal minors, we obtain a regular section of $\OO_X(-1)$. Since the $q$ first-order columns enter alternatingly, under any linear change of variables we have weight $\le 1$ from them in any single direction, and from the other columns we have
+\[
+  2 + 3 + \dots + (l - 1) = c_l - 1;
+\]
+combining these, we have directional weight $\le c_l$. At a split jet with the unsplit constant side as reference, choosing $l - 1$ independent univariate columns of orders $1, \dots, l - 1$, we see that they remain independent after splitting and that the extra $q - 1$ first-order columns vary the split ratios and span the recombination kernel at a torus point. Thus the minor vector is nonzero, and from its $a$-th tensor power we attain directional weight $a c_l$.
+\end{proof}
+
+Splitting the degree-$(2l-3)$ Browkin--Brzezi\'nski curve, we obtain $q$-dimensional cones of immersed jets not contained in any fixed subvariety of dimension $< q$; thus we see that the directional weights $c_l$ are sharp for universal tests in $q$ variables.
+
+\section{Local formal-series verification for six-term three-mark curves}\label{app:six-term}
+
+In this appendix, we prove Lemma~\ref{lem:six-term-local} and complete the proof of Theorem~\ref{thm:three-genus}(2).
+
+\begin{proof}[Proof of Lemma~\ref{lem:six-term-local}]
+At $P_3$, dividing by $V$, we choose a formal local parameter $t \in \widehat{\OO}_{C,P_3} \cong k[[t]]$ with $W/V = t^d$; at $P_2$, dividing by $W$, we choose $t \in \widehat{\OO}_{C,P_2} \cong k[[t]]$ with $V/W = t^d$. In either frame, we write the remaining unit $U$ as a nonzero scalar times $\exp(z)$ with $z(0) = 0$. Denoting the smallest positive order by $q$, the next order by $u$, the order of $I$ by $\nu$, and the order of $K$ by $r$, we have
+\[
+\begin{array}{c|ccccc}
+  \text{mark} & q & u & \nu & r & \text{local } w\text{-coordinate} \\
+  \midrule
+  P_3 & l & m & c & l & w \\
+  P_2 & g_1 & b & b & k_1 & 1 - w
+\end{array}
+\]
+
+Set $\delta := t\,\partial_t$. In each row, we have the local $w$-coordinate $x := \delta z / d$ (at $P_2$, we subtract $\dlog(U/V)$ from $\dlog(W/V)$). For any interior section $D$, comparing $d$-th power divisors with $U, V, W$, we write $D$ up to a nonzero scalar as
+\[
+  D = t^{\ord D} \exp\Bigl(\frac{\ord_{P_1} D}{d}\, z\Bigr).
+\]
+After rescaling by constants, we write the sum relation as
+\begin{equation}\label{eq:a3-local-sum}
+  \exp(z) - 1 = \sum_{p \in S} C_p t^p \exp(\alpha_p z),
+\end{equation}
+where $S$ is the set of four distinct positive orders at the mark (including $d$), each $C_p \neq 0$, and $\alpha_d = 0$.
+
+Below order $u$, recursion in~\eqref{eq:a3-local-sum} uses only the single term $t^q$ on the right; we have $\ord(z) = q$, and modulo $t^u$ we see that $z$, $x = \delta z/d$, and $G$ are power series in $t^q$. Since $\ord(x) = q$, we have that $G$ agrees with a polynomial in $x$ modulo $t^u$; in particular, $\ord(G - G(\text{pt})) \ge q$, which proves part~(2).
+
+We next compute the first variation of $G / G(\text{pt})$ under $z \mapsto z + \varepsilon t^s$. Setting
+\[
+  A := \frac{a}{d}, \qquad D_0 := \frac{j}{d}, \qquad p(v) := v(d - v), \qquad F_i(s) := \frac{s(d - 2i - s)}{p(i)},
+\]
+we have that the coefficient of $\varepsilon t^s$ in $G/G(\text{pt})$ is
+\begin{equation}\label{eq:a3-Ls}
+  L(s) = A\Bigl(-F_\nu(s) + \bigl(1 + F_\nu(s)\bigr)\frac{s}{\nu - r}\Bigr)
+         + D_0\Bigl(F_r(s) - \bigl(1 + F_r(s)\bigr)\frac{s}{\nu - r}\Bigr).
+\end{equation}
+When we perturb a column, we shift its exponent $i$ in the leading Vandermonde to $i + s$, and dividing by the column denominator we subtract $1$ from the ratio. In $P$, we have the ratio $p(\nu+s)/p(\nu) = 1 + F_\nu(s)$ for $I$; in $Q$, we have $(1 + F_\nu(s))(1 + s/(\nu-r))$ for $I$ and $(1 + F_r(s))(1 - s/(\nu-r))$ for $K$. Weighting by $A$ and $D_0$ and subtracting twice the relative variation of $P$, we obtain~\eqref{eq:a3-Ls}, even when a shifted Vandermonde vanishes.
+
+Substituting $s = l$ at $P_3$, we have $-1 < F_c(l) < 0$, so the $A$-bracket is positive. Setting $v := F_l(l) = (d - 3l)/(d - l) > 3/4$ and noting that $l/(c - l) < 1/4$, we also have $v - (1 + v)l/(c - l) > 0$. We conclude that $L(l) > 0$, so $G$ is nonconstant; from its contact at $P_2$, we have $\deg G \ge g_1$. Combining~\eqref{eq:a3-gaps} and~\eqref{eq:a3-degG} (using $6\chi - f \le g_1 - h < g_1$ and $g_1 \ge l$), we obtain
+\begin{equation}\label{eq:a3-deg-window}
+  g_1 \le \deg G \le 2(l - h), \qquad l \ge 2,
+\end{equation}
+which proves part~(1).
+
+For part~(3), we divide~\eqref{eq:a3-Ls} by $s$ and subtract at $s$ and $q$ to obtain
+\begin{equation}\label{eq:a3-diff}
+  \frac{\nu - r}{s - q}\Bigl(\frac{L(s)}{s} - \frac{L(q)}{q}\Bigr)
+  = A\,\frac{d - \nu - r - q - s}{p(\nu)} + D_0\,\frac{s + q - d - \nu + 3r}{p(r)}.
+\end{equation}
+We check that~\eqref{eq:a3-diff} never vanishes for $u \le s \le d$:
+\begin{itemize}
+\item At $P_2$, using $j + k_1 + l = d$, we have numerators $j - b - s + l - g_1$ and $s - b + 2k_1 - j + g_1 - l$. Since $l \le g_1$ and $j \le 3\chi < 2b \le b + s$, we have that the first is negative, while their sum is $2(k_1 - b) > 0$. We also have $j/a > 2$ and $p(k_1)/p(b) \le d^2 / (8\chi(d - 2\chi)) < 2$ for $9\chi < d \le 10\chi$; thus $D_0/p(k_1) > A/p(b)$, and we see that~\eqref{eq:a3-diff} is positive.
+\item At $P_3$, we have numerators $d - c - 2l - s$ and $s - d - c + 4l < 0$. If the first is positive, since $(d + c - 4l - s) - (d - c - 2l - s) = 2(c - l) > 0$, it has smaller modulus than the second. Since $j > a$ and $p(c) > p(l)$ (as $c > l$ and $c + l < d$), we have $D_0/p(l) > A/p(c)$, and we see that~\eqref{eq:a3-diff} is negative.
+\end{itemize}
+
+Suppose for contradiction that $C \to C_0$ has ramification index $e > 1$ at $P_2$ or $P_3$. From $\ord(x) = q$, we have $e \mid q$. Not every exponent in $S$ is divisible by $e$; otherwise from~\eqref{eq:a3-local-sum} we would have $z$ and all coordinate ratios in $k((t^e))$, against the fact that the ratios generate $k(C)$. Let $s \in S$ be the least exponent not divisible by $e$. Then we have $u \le s \le d$, every coefficient of $z$ below $s$ with index not divisible by $e$ vanishes, and $[t^s]z = C_s \neq 0$.
+
+Define
+\[
+  H := \frac{G}{G(\text{pt})} - 1 - \frac{d\,L(q)}{q}\,x,
+\]
+which descends to $C_0$ and has order $> q$. At degree $s$, all nonlinear combinations of lower terms have exponents divisible by $e$; combining~\eqref{eq:a3-Ls} with the nonvanishing of~\eqref{eq:a3-diff}, we have
+\[
+  [t^s]H = \Bigl(L(s) - s\frac{L(q)}{q}\Bigr)C_s \neq 0.
+\]
+Choose a formal local parameter $\tau$ on $C_0$ with $x = \tau^{q/e}$. Extracting $(q/e)$-th roots of $x/t^q$, we have $\tau = t^e \cdot (\text{unit})$, where the unit is a power series in $t^e$ modulo $t^{s-q}$; for every power $\tau^i$ with $ei > q$, the first possible term of index not divisible by $e$ sits at degree at least $ei + s - q > s$. Since $H \in k[[\tau]]$ has $\ord_\tau(H) = \ord_{\text{pt}}(H)/e > q/e$, only powers $\tau^i$ with $ei > q$ occur, and we have $[t^s]H = 0$, a contradiction. Thus we have $e = 1$ at $P_2$ and $P_3$.
+\end{proof}
+
+\section{Rank-two five-term circuit casework}\label{app:rank-two}
+
+In this appendix, we finish the proof of Theorem~\ref{thm:rank-two} for the two planar configurations of Figure~\ref{fig:rank-two}: four merged rows and five merged rows.
+
+\subsection{Four merged rows}\label{sec:four-merged}
+
+Since the affine plane lies in $A + B + C + D = d > 0$, it misses the origin, and the four row coordinates satisfy a unique linear relation. Both signs occur since every row is nonnegative and positive somewhere. We cannot have a single row alone on one side: at its two zero columns, every row on the opposite side would vanish as well; if two or more rows stood opposite, those two columns would share at most one positive coordinate and coincide, and if one row stood opposite, two rows would be proportional. We therefore have two positive terms on each side:
+\[
+  \alpha A + \beta B = \gamma C + \delta D, \qquad
+  A + B + C + D = d, \qquad
+  \alpha, \beta, \gamma, \delta > 0.
+\]
+
+This plane meets the nonnegative simplex in a quadrilateral with vertices
+\begin{align*}
+  AC &= (x, 0, d - x, 0), & AD &= (y, 0, 0, d - y), \\
+  BC &= (0, d - z, z, 0), & BD &= (0, t, 0, d - t),
+\end{align*}
+where $x = d\gamma/(\alpha + \gamma)$, $t = d\delta/(\beta + \delta)$, and similarly for $y, z$. Checking signs, we have
+\[
+  y \ge t \iff \beta \ge \alpha \iff z \ge d - x, \qquad
+  z \ge d - t \iff \delta \ge \gamma \iff y \ge x.
+\]
+Since every edge contains at least two of the five points, at least three vertices occur. Suppose for contradiction that $d > 5\chi$.
+
+\smallskip
+\noindent\emph{Case 1: All four vertices occur.}
+Relabeling with $\beta \ge \alpha$ and $\delta \ge \gamma$, from the overlaps of $AC$ with $AD$ and $BC$ we have $x \le 3\chi$ and $d - x \le 3\chi$, and thus $x > 2\chi$ and $d - x > 2\chi$. From $y \ge x$ and $z \ge d - x$ together with the row bounds, we have $M_A \le \chi$ and $M_C \le \chi$ for the fifth point $M$. Since every vertex has $B$-entry at most $t$ and $D$-entry at most $d - t$, the same holds for $M$, and we obtain
+\[
+  \mathrm{overlap}(M, BD) = M_B + M_D = d - M_A - M_C \ge d - 2\chi > 3\chi,
+\]
+a contradiction.
+
+\smallskip
+\noindent\emph{Case 2: Three vertices occur.}
+Label the missing vertex $BD$ without fixing coefficient order. Since the edges $A = 0$ and $C = 0$ each need a second point, the remaining two points are $P$ on the open edge $(BC, BD)$ and $Q$ on the open edge $(AD, BD)$.
+
+We first show $\beta \ge \alpha$. If instead $\beta < \alpha$, then $y < t$ and $z < d - x$. We then have $Q_D < d - y$ and $Q_A < y$, and from $\mathrm{overlap}(Q, AD) \le 3\chi$ we obtain
+\[
+  \mathrm{overlap}(Q, AD) = Q_A + Q_D = d - Q_B \le 3\chi \implies t > Q_B \ge d - 3\chi > 2\chi.
+\]
+The three positive $B$-entries are $d - z$, $P_B$ (between $d - z$ and $t$), and $Q_B$. Since $t > Q_B > 2\chi$, their minimum can be at most $\chi$ only when $d - z \le \chi$. We then have
+\[
+  \mathrm{overlap}(AC, BC) \ge \min(d - x, z) = z \ge d - \chi > 3\chi,
+\]
+a contradiction. Exchanging $(A, B)$ with $(C, D)$, we obtain $\delta \ge \gamma$ by the same argument.
+
+As in Case~1, we have $x, d - x > 2\chi$, $y \ge x$, and $z \ge d - x$, and therefore $Q_A \le \chi$ and $P_C \le \chi$. Both $P$ and $Q$ have $B$- and $D$-entries at most $t$ and $d - t$, with deficits $P_C$ and $Q_A$ relative to $(t, d - t)$. Their coordinatewise minimum loses at most $P_C + Q_A$, and we have
+\[
+  \mathrm{overlap}(P, Q) \ge d - P_C - Q_A \ge d - 2\chi > 3\chi,
+\]
+a contradiction.
+
+\subsection{Five merged rows}\label{sec:five-merged}
+
+Now all five points are vertices of a convex pentagon, with one merged row per edge. Assume $d > 5\chi$ and rescale by $5/d$ to make every column sum to $5$. Define the distance between columns $P, P'$ as half their $\ell^1$-difference:
+\[
+  \dist(P, P') := 5 - \sum_{\text{rows}} \min(P_r, P'_r),
+\]
+equal to the sum of the positive increases from $P$ to $P'$. Since $5\chi/d < 1$ and $5 - 15\chi/d > 2$, we have two relaxed properties:
+\begin{enumerate}
+\item in every row, the smallest of its three positive entries is at most $1$;
+\item for every pair of distinct columns, $\dist(P, P') > 2$.
+\end{enumerate}
+
+Label the five vertices cyclically as $A, B, C, D, E$ (using two-letter pairs for the merged rows vanishing on those edges) with triangle $ABC$ of \emph{least area among the five consecutive triangles}. Introduce affine coordinates $(u, v)$ with
+\[
+  A = (1, 0), \quad B = (0, 0), \quad C = (0, 1), \quad
+  D = (y, 1 + \mu y), \quad E = (1 + \nu x, x),
+\]
+where $y$ and $x$ are the area ratios of triangles $BCD$ and $EAB$ to $ABC$, and we have $x, y \ge 1$. The five merged rows $BC, AB, CD, EA, DE$ take the form
+\[
+  su, \qquad tv, \qquad p(1 + \mu u - v), \qquad r(1 - u + \nu v), \qquad Q - \alpha u - \beta v,
+\]
+with $s, t, p, r, Q > 0$. Set
+\[
+  M := 1 + \mu - (1 - \mu\nu)x, \qquad
+  N := 1 + \nu - (1 - \mu\nu)y, \qquad
+  k := pM, \qquad h := rN.
+\]
+
+The positive entries of row $CD$ at $A, B, E$ are $p(1+\mu), p, k$, and those of row $EA$ at $B, C, D$ are $r, r(1+\nu), h$. By positivity, $\mu, \nu > -1$. Since triangles $CDE$ and $DEA$ have area ratios $yM$ and $xN$ relative to $ABC$, we have $M, N > 0$. If $\mu \le 0$, then $1 - \mu\nu > 0$ and $x \ge 1$, and we have
+\[
+  M \le 1 + \mu - (1 - \mu\nu) = \mu(1 + \nu) \le 0,
+\]
+a contradiction. Thus $\mu > 0$, and by symmetry $\nu > 0$. Evaluating row $BC$ on $A, D, E$, we obtain $s, sy, s(1 + \nu x)$ with minimum $s$. By property~(1), we have
+\[
+  s \le 1, \qquad t \le 1.
+\]
+
+Since the column sum is identically $5$, the total coefficients of $u$ and $v$ vanish:
+\[
+  \alpha = s + \mu p - r, \qquad \beta = t + \nu r - p.
+\]
+Setting $a := 1 + \mu y$ and $b := 1 + \nu x$, and noting that row $DE$ vanishes at $D$ and $E$, we have
+\[
+  \alpha = \frac{Q(a - x)}{ab - xy}, \qquad
+  \beta = \frac{Q(b - y)}{ab - xy},
+\]
+with $ab - xy > 0$ since triangle $BDE$ has the same orientation as $ABC$ by convexity.
+
+In passing from $B$ to $A$, rows $BC$ and $CD$ increase by $s$ and $\mu p$, row $EA$ decreases by $r$, and row $DE$ changes by $-\alpha$. We therefore have
+\[
+  \dist(A, B) = \max(s + \mu p,\, r) > 2, \qquad
+  \dist(B, C) = \max(t + \nu r,\, p) > 2.
+\]
+If $\alpha \le 0$, then $r \ge s + \mu p$, we have $\dist(A, B) = r > 2$, and from property~(1) on row $EA$ we obtain $h \le 1$. At the same time, from $a \le x$ and $ab > xy$ we have $b > y$, and moving from $D$ to $E$ decreases only row $EA$ (from $h$ to $0$), so we obtain $\dist(D, E) = h \le 1$, a contradiction. We conclude that $\alpha > 0$ and $\beta > 0$, and we have
+\[
+  a > x, \qquad b > y, \qquad
+  \mu p > 2 - s \ge 1, \qquad \nu r > 2 - t \ge 1.
+\]
+
+Suppose next that $p > 1$. From property~(1) on row $CD$, we have $k \le 1$ and $M = k/p \le 1/p < \mu$. Combining this with $M = 1 + \mu - (1 - \mu\nu)x$, we obtain $(1 - \mu\nu)x > 1$. Together with $1 + \mu y > x$, we have
+\[
+  \mu y > x - 1 > \mu\nu x \implies y > \nu x.
+\]
+Since rows $CD, EA, DE$ each vanish on at least one of $D, E$ and $b > y, a > x$, the overlap of $D$ and $E$ equals $sy + tx$. Combining this with the column sum $s(1 + \nu x) + tx + k = 5$ at $E$, we obtain
+\[
+  \dist(D, E) = 5 - sy - tx < 5 - s\nu x - tx = s + k \le 2,
+\]
+a contradiction. We therefore have $p \le 1$ and symmetrically $r \le 1$.
+
+Combining $p, r \le 1$ with $\mu p > 1$ and $\nu r > 1$, we have $\mu > 1$ and $\nu > 1$, and
+\[
+  k = p\bigl(1 + \mu + (\mu\nu - 1)x\bigr) > p(1 + \mu).
+\]
+In passing from $A$ to $E$, rows $BC, AB, CD$ increase and row $EA$ vanishes at $A$ and $E$. Only row $DE$ decreases, so we have
+\[
+  \dist(A, E) = Q - \alpha > 2, \qquad
+  \dist(C, D) = Q - \beta > 2.
+\]
+Since $\alpha, \beta > 0$, all three positive entries $Q, Q - \alpha, Q - \beta$ in row $DE$ exceed $2$, contradicting property~(1). This proves Theorem~\ref{thm:rank-two}.
+
+\section{Proofs of the finite algebraic reductions}\label{app:reductions}
+
+This appendix proves Lemmas~\ref{lem:five-deg5}--\ref{lem:five-rigid} and both parts of Theorem~\ref{thm:reductions}.
+
+\subsection{Five rational marks}\label{sec:five-rational-proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:five-deg5}]
+At any strict row in~\eqref{eq:five-rat-form}, the two unit columns have overlap at most $9$. On the nonempty proper set $S = \{j : m_{j,0} > m_{j,1}\}$, we have
+\[
+  \sum_{j \in S}(m_{j,0} - m_{j,1}) \ge d - 9 \ge 7.
+\]
+Since $x_{j_0} = 0$ ($j_0 \notin S$) and $x_{j_1} = 1$ ($j_1 \in S$), specializing $(x, y)$ in~\eqref{eq:five-rat-form} to $x_j = 1$ for $j \in S$ and $x_j = 0$ for $j \notin S$, we obtain sections
+\[
+  z^{n_i}(1 + z)^{u_i}, \qquad |u_0 - u_1| \ge 7.
+\]
+By the Vandermonde determinant, any nonzero combination of $s$ distinct powers of $1 + z$ vanishes to order at most $s - 1$ at $z = 0$:
+\begin{itemize}
+\item If $a \ge 2$, the two units are independent modulo $z^2$, and we have $D_1 \not\equiv 0$.
+\item If $a = 1$ and $b \ge 4$, the first three sections involve at most four powers of $1 + z$, since $z(1 + z)^u = (1 + z)^{u+1} - (1 + z)^u$. Those two adjacent powers cannot hit $u_0$ and $u_1$ at the same time. From independence modulo $z^4$, we have $D_2 \not\equiv 0$ or $D_3 \not\equiv 0$.
+\item If $a = 1$, $b = 2$, and $c \ge 6$, set $t := 1 + z$ and consider a nontrivial combination of $t^{u_0}, t^{u_1}, (t - 1)t^u, (t - 1)^2 t^v$ vanishing to order at least $6$ at $t = 1$. By triangularity, the two unit coefficients are nonzero and opposite. Connect exponents lying in $\{u, u+1\}$ or $\{v, v+1, v+2\}$. Since $|u_0 - u_1| \ge 7$, the two singletons lie in different connected components, so summing coefficients on one component cancels the interval terms and leaves a nonzero unit coefficient.
+
+If at most $6$ distinct powers occur, we reach a contradiction by Vandermonde. If $7$ distinct powers $l_1 < \dots < l_7$ occur, by Lagrange interpolation on the $1$-dimensional kernel of the first $6$ moment rows, each coefficient is proportional to $\prod_{j \neq i}(l_i - l_j)^{-1}$. On $v, v+1, v+2$, the term $(t - 1)^2 t^v$ has coefficients proportional to $(1, -2, 1)$. Removing the internal factors $(2, -1, 2)$, we see that
+\[
+  Q(x) := \prod_{l_j \notin \{v, v+1, v+2\}} (x - l_j)
+\]
+takes equal values at $v, v+1, v+2$. Since all four roots of $Q$ are real integers outside $[v, v+2]$, $\log|Q(x)|$ is strictly concave on $[v, v+2]$ and cannot agree at three points. We therefore have that one of $D_3, D_4, D_5$ is nonzero.
+\end{itemize}
+
+Next test strict rows with $a = 1, b = 3$, assuming $D_2 \equiv 0$ and that none of the tests above applies. Dividing the first three sections by $F_2/z$, we obtain
+\[
+  \prod_{j=1}^4 (1 + x_j z)^{A_j}, \qquad
+  \prod_{j=1}^4 (1 + x_j z)^{C_j}, \qquad z,
+  \qquad \sum_{j=1}^4 A_j = \sum_{j=1}^4 C_j = 1.
+\]
+Identical dependence modulo $z^3$ in $x_1, \dots, x_4$ reads
+\[
+  \bigl((A - C) \cdot x\bigr)\bigl((A + C) \cdot x\bigr) = \sum_{j=1}^4 (A_j - C_j) x_j^2.
+\]
+Set $D := A - C \neq 0$ (sum $0$) and $S := A + C$ (sum $2$). Comparing diagonal and cross terms, we have $S_j = 1$ on $\mathrm{supp}(D)$ and $S_j = 0$ off $\mathrm{supp}(D)$, so $|\mathrm{supp}(D)| = 2$. At the two marks outside $\mathrm{supp}(D)$, we have $A_j = C_j = 0$, and the first three sections share equal orders there. By the defect bound $\le 2$, these two marks must be triple-zero rows, exhausting the defect bound and forcing $d = 16$. The other two rows are strict with $a = 1, b \le 3$, and we have
+\[
+  3d = 48 \le 1 + 2(1 + 3 + 16) = 41,
+\]
+a contradiction.
+
+Finally, suppose no strict row admits a nonzero minor of degree $\le 5$. Then every strict row has $a = 1, b = 2, c \le 5$ (sum $\le 8$), and every nonstrict row has $a = 0$, $a = b \le 3$, or $b = c \le 9$ (sum $\le d + 9$). With at least three strict rows, we have
+\[
+  5d \le 3 \cdot 8 + 2(d + 9) = 2d + 42,
+\]
+against $d \ge 16$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:five-rigid}]
+Suppose all minors $D_r$ vanish to first order along a tangent vector over $k[\varepsilon]/(\varepsilon^2)$. Solving the $4 \times 4$ triangular rows, we obtain scalings preserving the sum relation to first order. Write $f$ for the row of five scaled sections and $g$ for its first variation in a fixed coordinate and frame (with $\sum f_i = \sum g_i = 0$). By nonvanishing of the ordinary Wronskian, $f, f', f'', f'''$ are independent over $k(z)$, and we have a unique expansion
+\[
+  g = \alpha f + \beta f' + \gamma f'' + \eta f'''.
+\]
+
+Suppose the highest derivative in $g$ has order $j \in \{2, 3\}$. In the $4 \times 4$ determinant of Section~\ref{sec:wronskian-basics}, replacing the $j$-th derivative row by $g$, omitting one column, and dividing by $\prod_{i=0}^4 f_i$, we obtain a nonzero rational section of $K_{\PP^1}(B)^{6-j} \otimes \OO(-d)$. Under frame and parameter changes, $g$ shifts only by multiples of $f$ and $f'$ beyond the common frame scalar. When $j = 2$, $f'' \in \mathrm{span}(f, f', g)$, and lower terms in $f'''$ cancel. At a mark with moving local parameter $t$, differentiating in $t\,\partial_t$ at fixed $t$ shifts $g$ only by multiples of $f, f'$ and keeps column orders intact. Omitting a unit column confirms regularity, and we have a nonzero global section of degree
+\[
+  3(6 - j) - d \le 12 - d < 0,
+\]
+a contradiction.
+
+We therefore have $g = \alpha f + \beta f'$ with $\alpha, \beta \in k(z)$. Off $B$, the map $\PP^1 \to X$ is immersive: an unmarked ramification point would have adapted orders $\ge (0, 2, 3, 4)$ and add $\ge 3$ unmarked zeros to $W_{\mathrm{div}}$, above $\deg(W_{\mathrm{div}}) = 18 - d \le 2$. For every ratio $r = f_i/f_j$, from $g = \alpha f + \beta f'$ we have
+\[
+  \frac{\dot{r}}{r} = \beta\,\frac{r'}{r}.
+\]
+Choosing $r$ with $r' \neq 0$, we see that $\beta\,\partial_z$ is regular off $B$. At each finite mark with $t = z - z_0$ and velocity $v$, a ratio $r(t; \varepsilon) = (t - \varepsilon v)^n u(t; \varepsilon)$ of order $n > 0$ obeys
+\[
+  \frac{r'}{r} = \frac{n}{t} + O(1), \qquad
+  \frac{\dot{r}}{r} = -\frac{nv}{t} + O(1)
+  \implies \beta(t) = -v + O(t).
+\]
+At $\infty$, setting $w = 1/z$ and $\beta\,\partial_z = \tilde{\beta}(w)\,\partial_w$, we have $\dot{r}/r = O(1) = \tilde{\beta}(w)(n/w + O(1))$, and $\tilde{\beta}$ is regular with $\tilde{\beta}(0) = 0$. Since $\beta\,\partial_z \in H^0(\PP^1, T_{\PP^1})$ vanishes at all three fixed marks, we have $\beta \equiv 0$. The two free velocities vanish, and $\rk J(\{D_r\}) = 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reductions}(1)]
+By Lemma~\ref{lem:five-deg5}, we have a nonzero minor $F = D_r$ of degree $\le 5$. We remove from $F$ every irreducible component shared by all $D_s$ with its full multiplicity (grouping Galois conjugates over $\QQ$). Since every valid point is isolated and reduced by Lemma~\ref{lem:five-rigid}, we discard no valid point. Choosing a $\QQ$-linear combination $G$ of the $D_s$ divisible by no remaining factor of $F$, we have $\deg F \le 5$, $\deg G \le d$, and $\gcd(F, G) = 1$. By B\'ezout's theorem, we have
+\[
+  \#\{(x, y) \text{ valid}\} \le \deg(F)\deg(G) \le 5d \le 90,
+\]
+and the joint field degree of each valid pair over $\QQ$ is $\le 5d \le 90$. Re-normalizing any other ordered triple of marks is birational over $\QQ$. No map factors through a cover of degree $\ge 2$, since its image normalization would have $\chi \le 1$ by Riemann--Hurwitz and $d/\chi > 5$, against Theorem~\ref{thm:three-line}.
+\end{proof}
+
+\subsection{Four elliptic marks}\label{sec:four-elliptic-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reductions}(2)]
+By Section~\ref{sec:wronskian-basics}, we have $d \in \{21, 22, 23, 24\}$. The $4 \times 5$ order array $M = (M_{ij})$ has column sums $d$, at least two zeros and one positive entry per row, total greedy defect $\le 24 - d$, pair overlaps $\le 12$, and triple overlaps $\le 4$. By Remark~\ref{rem:rank3-torsion}, the columns of $M$ have affine dimension $3$ and rank $4$ over $\QQ$. Selecting four independent columns as a $4 \times 4$ block $A$ and setting $N := |\det A| > 0$, we have
+\[
+  N \le d^4, \qquad d \mid N,
+\]
+by Hadamard's inequality and summing rows.
+
+Choose $O \in E \setminus \{P_1, \dots, P_4\}$ with $L \simeq \OO_E(dO)$ ($d^2 \ge 441$ choices). From each column, we have
+\[
+  \sum_{i=1}^4 M_{ij} P_i = 0 \qquad \text{in } (E, O).
+\]
+Multiplying by $\mathrm{adj}(A^{\mathsf{T}})$, we obtain $[N]P_i = 0$ for $1 \le i \le 4$. Subtracting column $1$ of $A$ from columns $2, 3, 4$, we see that $N/d$ kills every $P_i - P_1$.
+
+We realize $(E, O)$ in the Weierstrass family
+\[
+  Y^2 = X^3 + aX + v, \qquad
+  (a = 1,\; 4 + 27v^2 \neq 0) \quad \text{or} \quad (a, v) = (0, 1),
+\]
+so we cover every $j$-invariant. From the four finite marks $P_i = (X_i, Y_i)$ we have eight affine coordinates (plus $v$ when $a = 1$, at most nine variables) subject to four cubics. By Riemann--Roch, the $d$ monomials $X^i Y^j$ ($i \ge 0$, $j \in \{0, 1\}$, $2i + 3j \le d$) span $H^0(E, \OO_E(dO))$. Set
+\[
+  \delta := 2Y\,\partial_X + (3X^2 + a)\,\partial_Y,
+\]
+a derivation never vanishing on the smooth affine cubic, even at $Y = 0$. For each column $j$ of $M$, we evaluate the $d$ basis monomials and their $\delta$-derivatives of orders $0, \dots, M_{ij} - 1$ at each $P_i$ (omitting rows with $M_{ij} = 0$) to form the $d \times d$ matrix $E_j$. In characteristic zero, we see that $\ker E_j$ consists of sections vanishing to those orders. We have $\dim \ker E_j \le 1$, and $\det E_j = 0$ if and only if $\sum_i M_{ij} P_i = 0$.
+
+Imposing $\det E_j = 0$ on the four columns of $A$, since $\ker([N])$ is finite, we cut out a finite set over each smooth fiber $v$ and obtain a locus of dimension $\le 1$ in the nine variables (dimension $0$ at $j = 0$). We also impose $\det E_j = 0$ on the fifth column, and cover the valid locus by finitely many Zariski-open charts where we pick one nonzero adjugate column from each $E_j$. We require all $5 \times 5$ minors of the resulting $d \times 5$ matrix of kernel vectors to vanish with every four columns independent. Every valid circuit lies in some chart, and from any chart point we recover five nonzero scaled sections realizing $M$ with no common zeros.
+
+To prove finiteness without Appendix~\ref{app:four-mark}, suppose $E \to X$ is not birational. By Riemann--Hurwitz, its image normalization has $\chi \le 2$, $d/\chi > 5$, and at most $4$ marks. By Theorem~\ref{thm:three-genus}(1), we rule out $\le 3$ marks, leaving only a rational four-mark image of covering degree $2$ totally ramified at all four marks. In either case, the image has degree $\le 24$ and ratio $> 5$, so by Theorem~\ref{thm:four-marks}(2) we have only finitely many images. Since a double cover of $\PP^1$ branched at four given points is unique up to $k$-isomorphism (the ratio of two defining functions has even divisor and is a square), for each curve we have only finitely many choices of $O$, automorphisms fixing $O$, parameter $v$, and mark labelings.
+
+For an explicit degree bound, set $R := d^2$. Since $\delta(Y^2 - X^3 - aX - v) = 0$, we compute $\delta^k(X^i Y^j)$ in $\QQ[X, Y]$ without reducing $Y^2$. Each basis monomial has degree $\le d/2$, each $\delta$ adds at most $1$, and derivative orders in $E_j$ sum to at most $d(d - 1)/2$. We therefore have $\deg(\det E_j) \le R$, cofactor degrees $\le R$, and $5 \times 5$ minor degrees $\le 5R$. From the four cubics and four independent determinants, we cut out a locus of dimension $\le 1$ and degree $\le 3^4 R^4$. On each surviving curve component, some remaining equation of degree $\le 5R$ is not identically zero (otherwise we would have infinitely many valid points). Since all charts and equations are defined over $\QQ$, the finite valid set on each chart is $\mathrm{Gal}(\overline{\QQ}/\QQ)$-invariant. By affine B\'ezout bounds, we have at most
+\[
+  3^4 R^4 \cdot 5R = 405\, d^{10}
+\]
+valid tuples per chart ($3^4 d^8 = 81\, d^8$ at $j = 0$), bounding their joint field degree over $\QQ$.
+\end{proof}
+
+\section{Proofs of symmetry obstructions and equivariant covers}\label{app:symmetry}
+
+In this appendix, we prove all three parts of Theorem~\ref{thm:sym-equiv}.
+
+\subsection{Symmetry of a five-marked rational tuple and elliptic \texorpdfstring{$2$}{2}-torsion}\label{sec:symmetry-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sym-equiv}(1)--(2)]
+Let $f_0, \dots, f_4$ be a five-term circuit on $\PP^1$ with five marks and $d > 15$. From Section~\ref{sec:five-rational}, we have $d \in \{16, 17, 18\}$ and total greedy defect at most $18 - d \le 2$. We see that $\PP^1 \to X$ is birational onto its image: any cover of degree at least $2$ would have an image normalization with $\chi \le 1$ and ratio $> 5$, against Theorem~\ref{thm:three-line}.
+
+Let $H \le \Aut(\PP^1)$ be the subgroup permuting the five projective classes $[f_i]$. Since $H$ preserves $B$, $H$ is finite. Lifting any $\sigma \in H$ to $H^0(\PP^1, \OO(d))$, by uniqueness of the sum relation we have a single common scalar across all five terms. Thus $H$ acts faithfully on the five terms (a trivial permutation fixes the birational map $\PP^1 \to X$) and faithfully on the five marks (a M\"obius map fixing three points is the identity). Descending the finite data to a finitely generated subfield and embedding into $\CC$, we recall that any nonidentity finite-order M\"obius map fixes two points and acts freely on all other points. On five marks, we therefore have
+\[
+  \mathrm{ord}(\sigma) \in \{2, 3, 4, 5\}.
+\]
+
+\smallskip
+\noindent\emph{No element of order $4$.}
+An element of order $4$ fixes one mark, cycles the other four marks, and cycles four of the five terms. At its fixed mark, the four cycled terms have the same order. Dropping one zero, we have three equal orders, so we lose at least $3$ in the defect bound against $18 - d \le 2$.
+
+\smallskip
+\noindent\emph{No element of order $5$.}
+An element of order $5$ acts transitively on marks and terms, so all five rows have equal defect and are strict. We normalize the marks to $\zeta^k$ ($\zeta = e^{2\pi i/5}$) with generator $z \mapsto \zeta z$. Lifting by $F(z) \mapsto F(\zeta z)$, we write
+\[
+  f_k(z) = c\,\zeta^{mk} F(\zeta^k z) \qquad (0 \le k \le 4)
+\]
+for a polynomial $F$ and $m \in \ZZ$. At $z = 1$, two terms are nonzero, and from their vanishing sum we have
+\[
+  |F(\zeta^{k_1})| = |F(\zeta^{k_2})|,
+\]
+where the roots of $F$ sit at the other three fifth roots of unity with distinct multiplicities $a_1, a_2, a_3 > 0$. On a regular pentagon, from any vertex we have two short chords and two long chords. If $\zeta^{k_1}, \zeta^{k_2}$ are adjacent, they share one far neighbor and swap one near and one far neighbor. If they are not adjacent, they share one near neighbor and swap the other two distances. In either case, from $|F(\zeta^{k_1})| = |F(\zeta^{k_2})|$ we equate two of $a_1, a_2, a_3$, against strictness.
+
+\smallskip
+\noindent\emph{No element of order $3$.}
+We normalize the marks to $0, \infty, 1, \omega, \omega^2$ with generator $z \mapsto \omega z$, acting on the five terms as a $3$-cycle and two fixed classes. At $0$ and $\infty$, the three cycled terms share one order. Since three equal positive orders or four zeros would cost at least $3$, at $0$ and $\infty$ the three cycled terms are units (defect $1$ each). We therefore have $d = 16$, the other three rows are strict, and the two fixed terms vanish at $0$ and $\infty$.
+
+We write one cycled polynomial as
+\[
+  F(z) = \prod_{i=0}^2 (1 - \omega^i z)^{a_i} = \sum_{j=0}^{16} c_j z^j, \qquad
+  a_0 + a_1 + a_2 = 16.
+\]
+Since $F(z) \mapsto F(\omega z)$ cycles the three scaled terms up to a cube root of unity, their sum is a nonzero multiple of one residue-class projection of $F$ modulo $3$ in the eigenspace of the two fixed terms. From $c_0 = 1$ and $\deg F = 16$, only exponents $j \equiv 2 \pmod{3}$ vanish at $0$ and $\infty$. Substituting $Y := z^3$ and dividing by $z^2$, we see that
+\[
+  \Phi(Y) := c_2 + c_5 Y + c_8 Y^2 + c_{11} Y^3 + c_{14} Y^4
+\]
+must be a sum of two terms $\kappa\,Y^j(1 - Y)^a$ with $j, a \ge 0$ and $j + a \le 4$. Since every root of $F$ lies on the unit circle, by reversing $F$ we have
+\[
+  |c_j| = |c_{16 - j}| \qquad (0 \le j \le 16).
+\]
+
+Suppose first that $a_0, a_1, a_2$ are distinct, and set $L := \sum_{i=0}^2 a_i \omega^i$ and $q := |L|^2$. The first five power sums of the $16$ reciprocal roots $\omega^i$ are $L, \overline{L}, 16, L, \overline{L}$. By Newton's identities, we have
+\begin{equation}\label{eq:newton-f2-f5}
+  2 c_2 = L^2 - \overline{L}, \qquad
+  -120 c_5 = L^2(L^3 - 10q + 290) + \overline{L}(15q - 296).
+\end{equation}
+Here $W := L^3$ is nonreal, since multiplying $L$ by a cube root of unity would otherwise make $L$ real and equate two of $a_0, a_1, a_2$. If $c_5 = 0$, multiplying~\eqref{eq:newton-f2-f5} by $L$, we have
+\[
+  W^2 + (290 - 10q)W + q(15q - 296) = 0.
+\]
+Since $W\overline{W} = q^3$, we have $q^2 - 15q + 296 = 0$, with negative discriminant $225 - 1184 < 0$. We conclude that $c_5 \neq 0$.
+
+If one $a_i$ vanishes, then the other two sum to $16$, and we have $q \ge 64$. Setting $T := \sqrt{q} \ge 8$, from $|L^2| = q > \sqrt{q} = |\overline{L}|$ we have $c_2 \neq 0$, as well as $10q - 290 > 0$ and $15q - 296 > 0$. By the reverse triangle inequality in~\eqref{eq:newton-f2-f5}, we have
+\[
+  \frac{120 |c_5|}{q} \ge T^3 - 10T^2 - 15T + 290 + \frac{296}{T} =: G(T), \qquad
+  \frac{120 |c_2|}{q} \le 60\Bigl(1 + \frac{1}{T}\Bigr).
+\]
+For $T \ge 8$, we have $G'(8) > 0$ and $G''(T) = 6T - 20 + 592/T^3 > 0$, so $G$ is strictly increasing. From $G(8) = 79 > 67.5$, we have $|c_5| > |c_2|$. For $T \ge 11$, from $G(11) > 270$ against $60(1 + 1/11) < 66$, we have $|c_5| > 4|c_2|$.
+
+We check the three zero counts among $(a_0, a_1, a_2)$:
+\begin{itemize}
+\item \emph{Two zeros:} Rotating to $F(z) = (1 - z)^{16}$, we see that the two fixed terms vanish at the moving marks and $\Phi(1) = 0$, against
+\[
+  \Phi(1) = \binom{16}{2} - \binom{16}{5} + \binom{16}{8} - \binom{16}{11} + \binom{16}{14}
+  = 240 - 8736 + 12870 = 4374 \neq 0.
+\]
+\item \emph{No zeros:} The two fixed terms are monomials in $Y$, and $a_0, a_1, a_2$ are distinct by strictness. From $c_5 \neq 0$ and $|c_{11}| = |c_5|$, we see that $Y$ and $Y^3$ appear. If $c_2 = 0$, then $L^2 = \overline{L}$, and we have $L = 0$ or $L^3 = 1$, against nonreality of $W$. Thus $c_2, c_5, c_{11}$ are all nonzero, impossible for two monomials.
+\item \emph{One zero:} One fixed term is a monomial in $Y$ and the other is $\kappa\,Y^j(1 - Y)^a$ ($1 \le a \le 4$), with $c_2, c_{14} \neq 0$. If $a \le 3$, the monomial sits at one endpoint and $\kappa\,Y^j(1 - Y)^a$ at the other. Reversing $Y \leftrightarrow 1/Y$ if needed to make the monomial constant, we see that $\kappa\,Y^j(1 - Y)^a$ starts at degree $4 - a \ge 1$. Its $Y$-coefficient has modulus $0$ or $|\kappa| = |c_{14}| = |c_2|$, against $|c_5| > |c_2|$. If $a = 4$, by~\eqref{eq:coord-subspace} the third smallest order in each moving row is at most $3$, and the positive $a_i$ are $(u, 16 - u)$ with $u \le 3$. We then have
+\[
+  q = 64 + 3(u - 8)^2 \ge 139, \qquad T = \sqrt{q} > 11, \qquad |c_5| > 4|c_2|.
+\]
+One of the adjacent pairs $(0, 1)$ or $(4, 3)$ misses the monomial, and from $(1 - Y)^4$ we have $|c_5/c_2| = 4$ or $|c_{11}/c_{14}| = 4$, against $|c_5| > 4|c_2|$.
+\end{itemize}
+
+With orders $3, 4, 5$ ruled out, we see that $H \le \Aut(\PP^1)$ is a $2$-group of exponent at most $2$. Since $5$ is odd, $H$ fixes at least one mark. In characteristic zero, the derivative at a fixed point embeds the finite stabilizer into $\CC^\times$, so $H$ is cyclic of order $|H| \le 2$. This proves Theorem~\ref{thm:sym-equiv}(1).
+
+For Theorem~\ref{thm:sym-equiv}(2), we translate the origin on $E$ so that $[-1]$ fixes all four marks in the $E[2]$-translate. For every pair of sections, $[-1]$ preserves the divisor of their ratio and scales each ratio by a constant. Dividing the unique sum relation by the first section, we see that every scalar equals $1$. Thus our map factors through the double cover $E \to \PP^1$ branched at the four marks, and we obtain a spanning five-term tuple on $\PP^1$ of degree $d/2$ with four marks. From Theorem~\ref{thm:four-marks}(1), we have $d/2 \le 10$ and $d \le 20$. We attain equality by pulling back either degree-$10$ four-mark class along the double cover branched at its four marks.
+\end{proof}
+
+\subsection{Equivariant three-value Galois covers}\label{sec:equivariant-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sym-equiv}(3)]
+Let $\pi \colon C \to \PP^1$ be a finite Galois cover branched over a subset of three points of $\PP^1$, carrying a deck-equivariant five-term circuit of degree $d > 0$ with zero set $B$ over a single one of those three points. By transitivity on that fiber, $B$ is the full reduced fiber, and by uniqueness of the sum relation, each deck map permutes the five sections up to one common scalar.
+
+Factoring out the kernel of this permutation action, we obtain an intermediate Galois cover $Y \to \PP^1$ with faithful deck group $G \le S_5$. The circuit descends to degree $D$ on $Y$ with $d = [C : Y]D$ and boundary $B'$. By logarithmic Riemann--Hurwitz, it suffices to prove $D \le 5\chi'$ on $Y$.
+
+Let $r, s, t$ be the inertia orders on $Y \to \PP^1$ over the three marked points of $\PP^1$ ($t$ over the point supporting $B'$), and set $b := |B'| = |G|/t$. By Riemann--Hurwitz, we have
+\[
+  \chi' := 2g(Y) - 2 + b = |G|\Bigl(1 - \frac{1}{r} - \frac{1}{s}\Bigr).
+\]
+From $0 < D \le 6\chi'$, we have $\chi' > 0$, and from Section~\ref{sec:wronskian-basics} we have $b \ge 3$. At each mark of $B'$, the cyclic inertia generator of order $t$ preserves the order row. An element of order $5$ cannot fix a row without equating all five orders, and an element of order $3, 4$, or $6$ has a cycle of length at least $3$. In each case, at least three entries in the row coincide, and we add at least $1$ to the greedy defect at every mark of $B'$.
+
+\smallskip
+\noindent\emph{Case 1: Modular inertia ($r \mid 2$, $s \mid 3$).}
+From $\chi' > 0$, we have $r = 2$, $s = 3$, and $\chi' = |G|/6$. Since every element of $S_5$ has order at most $6$, we have $t \le 6$ and $b = |G|/t \ge \chi'$. If $t \ge 3$, every mark in $B'$ subtracts at least $1$ from $6\chi' - D$, and we have
+\[
+  D \le 6\chi' - b \le 5\chi'.
+\]
+If $t \le 2$, then we have
+\[
+  2g(Y) - 2 = |G|\Bigl(\frac{1}{6} - \frac{1}{t}\Bigr) < 0,
+\]
+and therefore $g(Y) = 0$ and $2 = b(1 - t/6)$. The unique integer solution with $b \ge 3$ and $t \in \{1, 2\}$ is $t = 2, b = 3$, which we proved in Theorem~\ref{thm:three-genus}(1).
+
+\smallskip
+\noindent\emph{Case 2: Abelian deck group $G \le S_5$.}
+On each orbit of $G$ in $\{1, \dots, 5\}$, since $G$ is abelian, the faithful image is regular and its order divides the orbit size. Since the maximum product of orbit sizes over partitions of $5$ is $6$, we have $|G| \le 6$, and from $b = |G|/t \ge 3$ we have $t \le 2$. For $t = 2$, we have $b = 3$ (Theorem~\ref{thm:three-genus}(1)). For $t = 1$, the cover branches over at most two points. Thus $G$ is cyclic, $Y \simeq \PP^1$, and $B'$ is a single free orbit of size $b = |G| \in \{3, 4, 5, 6\}$. We already settled $b = 3$ and $b = 5$ in Theorems~\ref{thm:three-line} and~\ref{thm:sym-equiv}(1). Two cyclic cases remain:
+\begin{itemize}
+\item \emph{$b = 6$ ($\chi' = 4$, generator of cycle type $(3, 2)$):} At the two fixed points of $G$ on $\PP^1$ (outside $B'$), all five sections are nonzero. From $\gcd(3, 2) = 1$, we have trivial action on the fiber of $L$, and we normalize the lift scalar to $1$. On the $4$-dimensional section span, we have eigencharacters $\zeta_6^0, \zeta_6^2, \zeta_6^4, \zeta_6^3$. In a local parameter rotated by $\zeta_6$ (or $\zeta_6^{-1}$ at the second fixed point), the adapted vanishing orders hit residues $0, 2, 4, 3 \pmod{6}$. At each fixed point we therefore have unmarked Wronskian ramification at least
+\[
+  (0 + 2 + 4 + 3) - 6 = 3.
+\]
+Combining both fixed points, we subtract at least $6 > 4 = \chi'$ from $6\chi' - D$, and we have $D \le 6\chi' - 6 < 5\chi'$.
+
+\item \emph{$b = 4$ ($\chi' = 2$, generator of cycle type $(4, 1)$):} Assume $D > 10$, so $D \in \{11, 12\}$. By transitivity and total defect at most $1$, all four rows are strict. The fixed label has equal order $D/4$ at all four marks, so $D = 12$ with order $3$. We normalize the marks to the fourth roots of unity with generator $z \mapsto iz$, so the fixed section is proportional to $(z^4 - 1)^3$ and the common lift scalar is $1$. Each rotating section has two zeros and two distinct positive orders. By the chord-length argument of Section~\ref{sec:symmetry-proof}, its two unit marks cannot be adjacent on the square and must be opposite. Rotating the two roots to $\pm 1$, we write that section as $(1 - z)^a(1 + z)^{12 - a}$.
+
+Averaging $(1 - z)^a(1 + z)^{12 - a}$ over $z \mapsto i^k z$, we must recover $(1 - z^4)^3$. Substituting $w := 12 - 2a$, we see that the first four power sums of the twelve signs ($a$ minus ones and $12 - a$ plus ones) are $w, 12, w, 12$, so we have $z^4$-coefficient $(w^4 - 64w^2 + 360)/24$. Equating this to $-3$, we have
+\[
+  w^4 - 64 w^2 + 432 = 0.
+\]
+Its discriminant in $w^2$ is $64^2 - 4 \cdot 432 = 2368$. Since $48^2 = 2304 < 2368 < 2401 = 49^2$, we have no integer solution, ruling out $b = 4$ by hand without Appendix~\ref{app:four-mark}.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:sym-equiv}(3).
+\end{proof}
+
+\section{Exact four-mark computation and algebraic pre-reduction}\label{app:four-mark}
+
+In this appendix, we describe the exact finite computation completing Theorem~\ref{thm:four-marks}(1) and Theorem~\ref{thm:sym-equiv}(2), and we give an independent hand reduction for $d \in \{11, 12\}$. We use no floating-point arithmetic anywhere, and we use modular arithmetic only for exact rejection. We archive the code and full case records alongside this paper.
+
+\subsection{Enumeration and exact decision procedure}\label{app:algorithm}
+
+For each $d \in \{10, 11, 12\}$, we enumerate all $4 \times 5$ nonnegative integer matrices $M$ with column sums $d$, at least two zeros and one positive entry per row, and total greedy defect across the four rows at most $12 - d$. The four rows index $0, 1, \infty, \lambda$; we retain every labeling of the four marks and sort columns lexicographically by $(M_0, M_1, M_\lambda)$ (which determines $M_\infty$). In completing the final two rows, a column with zero remaining capacity may take two zeros, and one with positive remaining capacity takes at most one.
+
+We decide each enumerated array in three exact stages:
+\begin{enumerate}
+\item \emph{Direct linear test.} If a row has two zero columns $i_1, i_2$ and least positive entry at least $2$, we set $e_Q := M_{Q, i_1} - M_{Q, i_2}$ for $Q \in \{0, 1, \infty, \lambda\}$. At $0, 1, \infty, \lambda$, the logarithmic derivative of $f_{i_1}/f_{i_2}$ vanishes if and only if
+\[
+  e_1 \lambda + e_\lambda = 0, \qquad
+  e_0 \lambda = e_0 + e_\lambda, \qquad
+  e_\lambda \lambda + e_1 = 0, \qquad
+  (e_0 + e_1)\lambda = e_0.
+\]
+We reject at once any array with impossible equations, the degenerate equation $0 = 0$ (equal columns $i_1, i_2$, meaning proportional sections), roots $\lambda \in \{0, 1\}$, or conflicting tests; every survivor determines a unique candidate $\lambda_0 \in \QQ \setminus \{0, 1\}$.
+
+\item \emph{Exact modular rejection.} We reduce the $(d+1) \times 5$ matrix $T(\lambda_0)$ of Section~\ref{sec:four-marks} modulo $p_1 = 2^{31} - 1$ and $p_2 = 2^{31} - 19$ (denominators are units). Full rank $5$ modulo either prime implies rank $5$ over $\QQ$ and rejects the array; we then check every modular survivor over $\QQ$ in exact arithmetic with PARI/GP~2.17.3~\cite{PARI}.
+
+\item \emph{Classes without a linear test.} We deduplicate all remaining arrays under simultaneous row and column permutations ($24 \times 120$ symmetries). For each class, we fix three integral $5 \times (d+1)$ projection matrices $R$ and compute $\det(R T(\lambda)) \in \ZZ[\lambda]$; by Cauchy--Binet, every $\lambda$ with $\rk T(\lambda) \le 4$ is a root of their greatest common divisor $G(\lambda)$. When $G \not\equiv 0$, we factor $G$ over $\QQ$ and compute the exact rank and kernel of $T(\lambda)$ over $\QQ[\lambda]/(q)$ for every irreducible factor $q$ other than $\lambda$ and $\lambda - 1$.
+
+If all three determinants vanish identically (a \emph{fallback} class), we compute the generic rank of $T(\lambda)$ over $\QQ(\lambda)$. Generic rank $< 4$ cannot rise on specialization; at generic rank $4$, a primitive polynomial kernel vector specializes to a nonzero kernel vector at every rank-$4$ point, and an identically zero kernel entry rules out every rank-$4$ specialization. Every fallback class in our enumeration had generic rank $4$ with duplicate columns ($0$ fallbacks at $d = 12$, $1{,}318$ at $d = 11$, and $4{,}318$ at $d = 10$). Acceptance requires exact rank $4$ and a kernel vector with all five entries nonzero.
+\end{enumerate}
+
+\subsection{Counts, validation, and the two degree-ten classes}\label{app:counts}
+
+In Table~\ref{tab:four-mark}, we record the exact counts for $d = 12, 11, 10$. We verified the enumeration by two independent cross-checks: at $d = 4$, an independent direct enumeration over all column multisets returned the same $3{,}304$ classes, and the exact locus matched our modular/projection procedure on all $2{,}005$ solution classes at $d = 4$ and all $288$ solution classes at $d = 5$.
+
+\begin{table}[h!]
+\centering
+\caption{Exact four-mark enumeration counts on $\PP^1$ for $d \in \{10, 11, 12\}$.}
+\label{tab:four-mark}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$d$ & Sorted arrays & Linear tests & Mod.\ survivors & Linear solns. & No-test classes & Fallbacks & Other solns. \\
+\midrule
+$12$ & $39{,}641{,}532$ & $6{,}070{,}218$ & $0$ & $0$ & $34{,}242$ & $0$ & $0$ \\
+$11$ & $54{,}963{,}312$ & $9{,}952{,}668$ & $59{,}112$ & $0$ & $73{,}453$ & $1{,}318$ & $0$ \\
+$10$ & $42{,}272{,}276$ & $9{,}115{,}452$ & $187{,}170$ & $18$ & $86{,}123$ & $4{,}318$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No circuit exists at $d = 12$ or $d = 11$. At $d = 10$, all $18$ labeled solutions have harmonic cross-ratio $\lambda \in \{-1, 2, 1/2\}$ and fall into two symmetry classes, obtained by pulling back via $z = t^2$ the two degree-$5$ three-mark identities
+\begin{align*}
+  z^5 - (z - 1)^5 - 1 &= 5 z^2 (z - 1)^2 + 5 z(z - 1), \\
+  z^5 - (z - 1)^5 - 1 &= 5 z (z - 1)^3 + 5 z^2(z - 1).
+\end{align*}
+Clearing denominators in the M\"obius map $z \mapsto z/(z - 1)$, we swap the two identities and change which branch points carry ramification. In each class, the normalization of the image curve has only three marks, not four. For any five-term circuit with four-marked source $\PP^1$ equal to the normalization of its image, we therefore have $d \le 9$ and $d/\chi \le 9/2$.
+
+\subsection{Independent hand pre-reduction to quadratic cross-ratio}\label{app:four-hand}
+
+Although the enumeration above settles $d \in \{10, 11, 12\}$, by a short hand reduction we already restrict $\lambda$ at $d \in \{11, 12\}$ to an explicit finite set of algebraic numbers of degree at most $2$ over $\QQ$.
+
+Assume $d \in \{11, 12\}$. For $d = 12$, every row is strict ($0 < a < b < c$). For $d = 11$, at most one row is nonstrict, with defect $1$, and any row with three zeros has profile $(0, 0, 0, b, c)$ ($2 \le b < c$) with the other three rows strict. Fixing one mark to test, we place the other three at $0, 1, \infty$ and denote the fourth mark by $\lambda \notin \{0, 1, \infty\}$.
+
+\begin{lemma}[Local polynomial tests at $\lambda$]\label{lem:four-local}
+Keep the notation above for the row $(0, 0, a, b, c)$ at $z = \lambda$.
+\begin{enumerate}
+\item If $a \ge 2$, the ratio $z^A (z - 1)^B$ of the two unit sections ($|A|, |B| \le d$) has zero derivative at $\lambda$, and $(A + B)\lambda - A = 0$ is a nonzero linear equation.
+\item If $a = 1$ and $b \ge 3$, dividing the first three sections $f, g, h$ by $h/(z - \lambda)$, we obtain $u = z^A(z - 1)^B$, $v = z^C(z - 1)^D$, and $z - \lambda$ ($|A|, |B|, |C|, |D| \le d$). Then $\lambda$ is a root of
+\begin{equation}\label{eq:four-quad}
+  P(z) := \bigl(C(C-1) - A(A-1)\bigr)(z - 1)^2 + 2(CD - AB)z(z - 1) + \bigl(D(D-1) - B(B-1)\bigr)z^2.
+\end{equation}
+This polynomial vanishes identically only when $d = 11$ and $f, g, h$ share triple zeros at the unique nonstrict row.
+\item If the row at $\lambda$ has three zeros $(0, 0, 0, b, c)$ with $b \ge 4$, the three unit sections are supported on $\{0, 1, \infty\}$, and we have a nonzero rational polynomial of degree at most $3$ vanishing to order at least $b - 2$ at $\lambda$. In particular, $\lambda \in \QQ$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In~(1), the other three sections vanish to order $\ge 2$ at $\lambda$, and the two units cancel through first order. From their logarithmic derivative at $\lambda$, we have
+\[
+  \frac{A}{\lambda} + \frac{B}{\lambda - 1} = 0.
+\]
+We cannot have $A = B = 0$ (since the two units are nonproportional), and from $(A + B)\lambda - A = 0$ we have $A + B \neq 0$ and $\lambda \in \QQ$.
+
+In~(2), from the sum relation we have a linear combination of $u, v, z - \lambda$ with all coefficients nonzero vanishing to order $\ge b \ge 3$ at $\lambda$. Evaluating value and second derivative at $z = \lambda$ kills $z - \lambda$, and we have
+\[
+  u(\lambda) v''(\lambda) - v(\lambda) u''(\lambda) = 0.
+\]
+Expanding $u''/u = v''/v$ and clearing denominators, we obtain $P(\lambda) = 0$.
+
+Suppose $P \equiv 0$. Comparing coefficients at $z = 0$, $z = 1$, and $z \to \infty$, we have
+\[
+  A = C \text{ or } A + C = 1, \qquad
+  B = D \text{ or } B + D = 1, \qquad
+  AB = CD.
+\]
+We cannot have $A = C$ and $B = D$ (since $f, g$ are not proportional). If $A = C$ and $B \neq D$, then from $AB = CD$ we have $A = C = 0$ and equal orders of $f, g, h$ at $z = 0$. Symmetrically, if $B = D$ and $A \neq C$, we have equal orders at $z = 1$. Otherwise we have $A + C = B + D = 1$, and therefore $A + B = C + D = 1$ and $1 - A - B = 0$, so $f, g, h$ have equal orders at $\infty$. Since the defect is at most $1$, we can have a triple coincidence only as a triple zero at the unique nonstrict row for $d = 11$.
+
+In~(3), taking the $3 \times 3$ Wronskian of the three unit sections $u_1, u_2, u_3$, dividing by $u_1 u_2 u_3$, and clearing poles, we define
+\[
+  Q_3(z) := z^3(z - 1)^3 \frac{W(u_1, u_2, u_3)}{u_1 u_2 u_3} \in \QQ[z], \qquad \deg Q_3 \le 3.
+\]
+The normalized derivative rows have denominators dividing $1$, $z(z-1)$, and $z^2(z-1)^2$, with numerators of degrees $\le 0, 1, 2$ and integer coefficients independent of scalings. By linear independence, we have $Q_3 \not\equiv 0$. Since a linear combination of $u_1, u_2, u_3$ vanishes to order $\ge b$ at $\lambda$, we have $\ord_\lambda(Q_3) \ge b - 2 \ge 2$. In characteristic zero, the minimal polynomial $m \in \QQ[z]$ of $\lambda$ satisfies $2\deg m \le \deg Q_3 \le 3$, so $\deg m = 1$ and $\lambda \in \QQ$.
+\end{proof}
+
+\begin{proposition}[At least one algebraic test applies]\label{prop:four-test-exists}
+Every five-term circuit on $\PP^1$ with four marks and $d \in \{11, 12\}$ admits a nonzero linear, quadratic, or rational-cubic test from Lemma~\ref{lem:four-local}. Thus the cross-ratio $\lambda$ has degree at most $2$ over $\QQ$ and lies in an explicit finite list.
+\end{proposition}
+
+\begin{proof}
+Suppose no nonzero linear or quadratic test from Lemma~\ref{lem:four-local}(1)--(2) applies at any mark.
+
+Consider first the case with no triple zero. Every row has $a = 1$ and $b \le 2$, so a strict row sums to at most $3 + d$. For $d = 12$, from $5d = 4(3 + d)$ we have $c = 12$ in every row. For $d = 11$, a strict row sums to at most $14$, and a repeat row sums to at most $13$ (for $a = b = 1$) or $5$ (for $b = c = 2$). In either degree, from the total entry sum $5d$ we have $c \ge 10$ in all four rows. Since every column sums to $d \in \{11, 12\}$, those four $c$-entries sit in four distinct columns, and the fifth column sums to at most $4 \cdot 2 = 8 < d$, a contradiction.
+
+Suppose next that we have a triple-zero row. Then we have $d = 11$, and the other three rows are strict with $a = 1$. Let $I$ be the three columns with zero entry in the triple-zero row. Any strict row with $b \ge 3$ must satisfy $P \equiv 0$. From Lemma~\ref{lem:four-local}(2), we see that its two zeros and order-$1$ entry occupy $I$, with sum $1$ on $I$. Every strict row with $b \le 2$ has total sum at most $14$. If any strict row had $b \ge 3$, summing the three columns in $I$ we would obtain
+\[
+  33 = 3d \le 1 + 14 + 14 = 29,
+\]
+a contradiction. All three strict rows therefore have profile $(0, 0, 1, 2, c)$. Since $3 \cdot 2 < 11$, every column of $I$ holds a $c$-entry, using up all three $c$-entries. The two positive columns of the triple-zero row each sum to at most $6$ across the three strict rows, and we have $b \ge 5$ at the triple-zero row. From Lemma~\ref{lem:four-local}(3), we obtain the rational cubic test.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{Wha26}
+\raggedright
+
+\bibitem[BB94]{BB94}
+J.~Browkin and J.~Brzezi\'nski, \emph{Some remarks on the $abc$-conjecture}, Math.\ Comp.\ \textbf{62} (1994), no.~206, 931--939, \href{https://doi.org/10.1090/S0025-5718-1994-1218341-2}{doi:10.1090/S0025-5718-1994-1218341-2}
+
+\bibitem[BM86]{BM86}
+W.~D.~Brownawell and D.~W.~Masser, \emph{Vanishing sums in function fields}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{100} (1986), no.~3, 427--434, \href{https://doi.org/10.1017/S0305004100066184}{doi:10.1017/S0305004100066184}
+
+\bibitem[Bru95]{Bru95}
+N.~Bruin, \emph{Generalization of the $ABC$-conjecture}, Master's thesis, Universiteit Leiden, 1995, \href{https://www.cecm.sfu.ca/~nbruin/scriptie.pdf}{cecm.sfu.ca/\textasciitilde nbruin/scriptie.pdf}
+
+\bibitem[Dem97]{Dem97}
+J.-P.~Demailly, \emph{Algebraic criteria for Kobayashi hyperbolic projective varieties and jet differentials}, in \emph{Algebraic Geometry---Santa Cruz 1995}, Proc.\ Sympos.\ Pure Math.\ \textbf{62}, Part~2, Amer.\ Math.\ Soc., Providence, RI, 1997, pp.~285--360, \href{https://doi.org/10.1090/pspum/062.2/1492539}{doi:10.1090/pspum/062.2/1492539}
+
+\bibitem[DS05]{DS05}
+F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms}, Graduate Texts in Mathematics \textbf{228}, Springer, New York, 2005, \href{https://doi.org/10.1007/978-0-387-27226-9}{doi:10.1007/978-0-387-27226-9}
+
+\bibitem[Gra26]{Gr26}
+A.~Granville, \emph{A sum formula for finite subspaces in function fields and extensions of the $abc$-conjecture}, preprint (November 2026), \href{https://arxiv.org/abs/2611.39170}{arXiv:2611.39170v1}
+
+\bibitem[LP11]{LP11}
+J.~Lebl and H.~Peters, \emph{Polynomials constant on a hyperplane and CR maps of hyperquadrics}, Moscow Math.\ J.\ \textbf{11} (2011), no.~2, 285--315, \href{https://doi.org/10.17323/1609-4514-2011-11-2-285-315}{doi:10.17323/1609-4514-2011-11-2-285-315}
+
+\bibitem[Mas84]{Mas84}
+R.~C.~Mason, \emph{Diophantine Equations over Function Fields}, London Mathematical Society Lecture Note Series \textbf{96}, Cambridge University Press, Cambridge, 1984, \href{https://doi.org/10.1017/CBO9780511752490}{doi:10.1017/CBO9780511752490}
+
+\bibitem[PARI]{PARI}
+PARI, \emph{PARI/GP version 2.17.3}, The PARI Group, Universit\'e de Bordeaux, 2025, \href{https://pari.math.u-bordeaux.fr/}{pari.math.u-bordeaux.fr}
+
+\bibitem[Sto81]{Sto81}
+W.~W.~Stothers, \emph{Polynomial identities and Hauptmoduln}, Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{32} (1981), no.~3, 349--370, \href{https://doi.org/10.1093/qmath/32.3.349}{doi:10.1093/qmath/32.3.349}
+
+\bibitem[Vol85]{Vol85}
+J.~F.~Voloch, \emph{Diagonal equations over function fields}, Bol.\ Soc.\ Brasil.\ Mat.\ \textbf{16} (1985), no.~2, 29--39, \href{https://doi.org/10.1007/BF02584799}{doi:10.1007/BF02584799}
+
+\bibitem[Wha26]{Wh26}
+A.~Whatley, \emph{A sharp valuation bound for lacunary polynomials on a line}, preprint (December 2026), \href{https://hexagonmath.org/2612.01305}{hexagonmath.org/2612.01305v1}
+
+\bibitem[Zan93]{Zan93}
+U.~Zannier, \emph{Some remarks on the $S$-unit equation in function fields}, Acta Arith.\ \textbf{64} (1993), no.~1, 87--98, \href{https://doi.org/10.4064/aa-64-1-87-98}{doi:10.4064/aa-64-1-87-98}
+
+\end{thebibliography}
+
+\end{document}

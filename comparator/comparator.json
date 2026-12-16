@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SpanningCurves",
+  "definition_names": [],
+  "theorem_names": [
+    "SpanningCurves.eq_1_1_wronskian_bound",
+    "SpanningCurves.sec2_1_two_zeros",
+    "SpanningCurves.sec2_1_sorted_bound",
+    "SpanningCurves.sec2_1_three_le_marks",
+    "SpanningCurves.eq_2_1_P1",
+    "SpanningCurves.eq_1_1_P1",
+    "SpanningCurves.thm3_1_P1",
+    "SpanningCurves.thm6_1_P1",
+    "SpanningCurves.thm4_rank_two_P1",
+    "SpanningCurves.thm1_3_n4_model",
+    "SpanningCurves.thm2_bound",
+    "SpanningCurves.lp11_theorem_2_4",
+    "SpanningCurves.thm2_bound_unconditional",
+    "SpanningCurves.thm2_equality",
+    "SpanningCurves.thm2_sharp_expansion",
+    "SpanningCurves.thm2_identity_n6",
+    "SpanningCurves.thm3_1",
+    "SpanningCurves.thm4_rank_two",
+    "SpanningCurves.thm4_identity_n4",
+    "SpanningCurves.thm6_1_degree_range",
+    "SpanningCurves.thm6_2_degree_range",
+    "SpanningCurves.thm6_2_det_bound",
+    "SpanningCurves.thm7_3_b4_coeff",
+    "SpanningCurves.thm7_3_quartic"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
