@@ -1,7 +1,8 @@
 # Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.23` (December 16, 2026)
+**Release:** `v1.23` (December 16, 2026)  
+**Preprint (Zenodo, all versions):** [doi:10.5281/zenodo.25295348](https://doi.org/10.5281/zenodo.25295348)
 
 This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets*.
 
@@ -35,13 +36,13 @@ bash scripts/check.sh
 
 ## Companion Papers in This Five-Paper Series
 
-| Paper | Title | Repository |
-| --- | --- | --- |
-| Paper 1 | *Conjugate Configurations Flip the Discriminant Penalty Negative and Unlock Exception-Free Extended abc* | [`david44hello/paper_conjugate-configurations-extended-abc`](https://github.com/david44hello/paper_conjugate-configurations-extended-abc) |
-| Paper 2 | *Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets* | [`david44hello/paper_spanning-curves-wronskian-barrier`](https://github.com/david44hello/paper_spanning-curves-wronskian-barrier) |
-| Paper 3 | *Berkovich Trees Rule Out the Extremal Wronskian Models That Survive Every Local Test* | [`david44hello/paper_berkovich-trees-wronskian-models`](https://github.com/david44hello/paper_berkovich-trees-wronskian-models) |
-| Paper 4 | *Relative Height Laws Halve Szpiro's Generic Discriminant Slope and Unlock Asymptotic Fermat* | [`david44hello/paper_relative-szpiro-slope-asymptotic-fermat`](https://github.com/david44hello/paper_relative-szpiro-slope-asymptotic-fermat) |
-| Paper 5 | *Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude* | [`david44hello/paper_six-exponential-effective-abc`](https://github.com/david44hello/paper_six-exponential-effective-abc) |
+| Paper | Title | Repository | Zenodo (all versions) |
+| --- | --- | --- | --- |
+| Paper 1 | *Conjugate Configurations Flip the Discriminant Penalty Negative and Unlock Exception-Free Extended abc* | [`david44hello/paper_conjugate-configurations-extended-abc`](https://github.com/david44hello/paper_conjugate-configurations-extended-abc) | [doi:10.5281/zenodo.25295346](https://doi.org/10.5281/zenodo.25295346) |
+| Paper 2 | *Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets* | [`david44hello/paper_spanning-curves-wronskian-barrier`](https://github.com/david44hello/paper_spanning-curves-wronskian-barrier) | [doi:10.5281/zenodo.25295348](https://doi.org/10.5281/zenodo.25295348) |
+| Paper 3 | *Berkovich Trees Rule Out the Extremal Wronskian Models That Survive Every Local Test* | [`david44hello/paper_berkovich-trees-wronskian-models`](https://github.com/david44hello/paper_berkovich-trees-wronskian-models) | [doi:10.5281/zenodo.25295355](https://doi.org/10.5281/zenodo.25295355) |
+| Paper 4 | *Relative Height Laws Halve Szpiro's Generic Discriminant Slope and Unlock Asymptotic Fermat* | [`david44hello/paper_relative-szpiro-slope-asymptotic-fermat`](https://github.com/david44hello/paper_relative-szpiro-slope-asymptotic-fermat) | [doi:10.5281/zenodo.25295362](https://doi.org/10.5281/zenodo.25295362) |
+| Paper 5 | *Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude* | [`david44hello/paper_six-exponential-effective-abc`](https://github.com/david44hello/paper_six-exponential-effective-abc) | [doi:10.5281/zenodo.25295367](https://doi.org/10.5281/zenodo.25295367) |
 
 ## License
 
