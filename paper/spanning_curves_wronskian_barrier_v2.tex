@@ -44,18 +44,28 @@
 
 \title[Spanning Curves Break the Wronskian Barrier]{Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets}
 \author{Dave Goel}
-\dedicatory{\normalfont\footnotesize First version: December 15, 2026. This version: December 16, 2026.}
+\dedicatory{\normalfont\footnotesize \href{https://doi.org/10.5281/zenodo.25295349}{December 15, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/NJKPA.XCAIQ}{mathpreprints.org/NJKPA.XCAIQ}}
 \subjclass[2020]{Primary 14H45, 14H50; Secondary 11D41, 14G05, 14H30}
 \keywords{spanning curves, logarithmic Wronskian, logarithmic jet differentials, sum hyperplane, function-field abc, geometric rigidity, equivariant covers}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-Fix $n \ge 2$ and nonzero sections $f_0, \dots, f_n$ of a degree-$d$ ($d > 0$) line bundle on a smooth projective curve $C$ in characteristic zero, summing to zero without common zeros and spanning dimension $n$, whose zero loci comprise $b$ distinct points with $\chi := 2g(C) - 2 + b$. The divided logarithmic Wronskian gives $d \le \binom{n}{2}\chi$, while Browkin--Brzezi\'nski curves reach $(2n-3)\chi$. No universal regular logarithmic jet differential beats $\binom{n}{2}$: at equality the space is one-dimensional for jet order $k \ge n - 1$ (spanned by powers of the divided Wronskian) and zero for $k < n - 1$, and the full constant-subspace Wronskian relaxation still saturates at $\binom{n}{2}\chi$. Globally, curve geometry breaks $\binom{n}{2}$ in six regimes (moving families at $\binom{n-1}{2}\chi$, three marks in any genus, rank-$\le 2$ five-term circuits, four rational marks via exact computation, symmetry, and equivariant covers) and reduces five rational and four elliptic marks to finite algebra. Key steps of the proofs are verified in Lean 4.\footnotemark[1]
+Fix $n \ge 2$ and nonzero sections $f_0, \dots, f_n$ of a degree-$d$ ($d > 0$) line bundle on a smooth projective curve $C$ in characteristic zero, summing to zero without common zeros and spanning dimension $n$, whose zero loci comprise $b$ distinct points with $\chi := 2g(C) - 2 + b$. The divided logarithmic Wronskian gives $d \le \binom{n}{2}\chi$, while Browkin--Brzezi\'nski curves reach $(2n-3)\chi$. No universal regular logarithmic jet differential beats $\binom{n}{2}$: at equality the space is one-dimensional for jet order $k \ge n - 1$ (spanned by powers of the divided Wronskian) and zero for $k < n - 1$, and the full constant-subspace Wronskian relaxation still saturates at $\binom{n}{2}\chi$. Globally, curve geometry breaks $\binom{n}{2}$ in six regimes (moving families at $\binom{n-1}{2}\chi$, three marks in any genus, rank-$\le 2$ five-term circuits, four rational marks via exact computation, symmetry, and equivariant covers) and reduces five rational and four elliptic marks to finite algebra.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{We verify key steps of the proofs in Lean 4, checked with lake comparator using nanoda 0.4.32. We verify the bound of Theorem 2 on the projective line and its sharp examples, together with Theorem 2.4 of Lebl and Peters that the bound uses. Assuming the Wronskian bounds (2.1), we verify the bounds of Theorem 3(1) for three marks and of Theorem 4 for multiplicative rank at most two, and the degree ranges of Theorem 6. In genus 0 we also verify (2.1), so there the bounds of Theorems 3(1) and 4 and the range of Theorem 6(1) need no further input. We also verify that the five-term model of Theorem 1(3) meets every bound (2.1). Lean source: \url{https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23/lean}}\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{5.0}{5.5}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}[topsep=1pt,itemsep=0pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-16, 14:25 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25295349}{doi:10.5281/zenodo.25295349} (latest \href{https://doi.org/10.5281/zenodo.25295348}{25295348}) $\cdot$ \href{https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23}{GitHub v1.23} $\cdot$ \href{https://hexagonmath.org/2612.02917}{Hexagon 2612.02917}
+\item \textbf{2026-12-23, 14:15 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25568207}{doi:10.5281/zenodo.25568207} $\cdot$ \href{https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 16 of 24 checked statements are proved unconditionally (genus-0 bounds of~Section~2.1 and~equation~1.1, Theorem~3 part~1, Theorem~4, Theorem~6 part~1 range, Theorem~2 equality and bound with Lebl--Peters Theorem~2.4 proved in Lean, the coordinate-subspace verification of~equation~2.1 for the 60-row model of~Theorem~1 part~3, sharp expansions of~Sections~4.1 and~5, Section~7.2 determinant bound, and~Appendix~E quartic step), and 8 (abstract order-array bounds for~equation~1.1, Section~2.1, Theorem~3(1), Theorem~4, and~Theorem~6 degree ranges) are proved from the coordinate-subspace Wronskian bounds~(2.1) of~Section~2.1 formalized in Lean only in genus~0, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem~1 beyond the coordinate-subspace verification of its five-term model, pencil covers in~Theorem~2, Theorem~3(2), Lemma~4.2, Theorem~5, Theorem~6 beyond degree ranges and determinant bound, and~Theorem~7 beyond~Appendix~E are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}\label{sec:intro}
 
@@ -1591,7 +1601,7 @@ a contradiction. All three strict rows therefore have profile $(0, 0, 1, 2, c)$.
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{Wha26}
 \raggedright

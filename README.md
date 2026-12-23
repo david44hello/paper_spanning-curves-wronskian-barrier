@@ -1,49 +1,37 @@
 # Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.23` (December 16, 2026)  
-**Preprint (Hexagon):** [hexagon:2612.02917](https://hexagonmath.org/2612.02917)  
-**Archive (Zenodo, all versions):** [doi:10.5281/zenodo.25295348](https://doi.org/10.5281/zenodo.25295348)
-
-This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/NJKPA.XCAIQ  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25568207  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25295348  
+**Hexagon:** https://hexagonmath.org/2612.02917  
 
 ## Summary
 
-For nonzero sections `f_0, ..., f_n` of a degree-`d` line bundle on a smooth projective curve `C` in characteristic zero summing to zero without common zeros and spanning dimension `n`, no universal regular logarithmic jet differential beats the divided logarithmic Wronskian bound `binom(n, 2) χ`. We prove sharp degree bounds for spanning curves breaking this Wronskian barrier, characterize extremal models, and resolve low-rank and three-mark regimes.
+For nonzero sections `f_0, ..., f_n` of a degree-`d` line bundle on a smooth projective curve `C` in characteristic zero summing to zero without common zeros and spanning dimension `n`, no universal regular logarithmic jet differential beats the divided logarithmic Wronskian bound `binom(n, 2) χ`. Globally, curve geometry breaks `binom(n, 2)` in six regimes (moving families, three marks in any genus, rank-`<= 2` five-term circuits, four rational marks via exact computation, symmetry, and equivariant covers) and reduces five rational and four elliptic marks to finite algebra.
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/goel_spanning_curves_v1.23.pdf` | Frozen `v1.23` manuscript PDF (34 pages) |
-| `paper/goel_spanning_curves_v1.23.tex` | Public LaTeX source for `v1.23` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization companion |
-| `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen Lean statement digest |
+- `paper/spanning_curves_wronskian_barrier_v2.pdf` — Frozen `v2` manuscript PDF (34 pages).
+- `paper/spanning_curves_wronskian_barrier_v2.tex` — Public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1.23`](https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23/lean), Apache License 2.0).
+- Earlier release: tag [`v1.23`](https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Verified declarations (`15` unconditional `PROVED` + `9` `PROVED GIVEN` = `24` mapped declarations, `0` custom axioms):** Key proof steps in Lean 4 (`v4.35.0`, checked with `lake comparator` using `nanoda 0.4.32`), including the Theorem 2 bound on the projective line and its sharp examples together with a complete proof from scratch of Theorem 2.4 of Lebl and Peters; the bounds of Theorem 3(1) for three marks, Theorem 4 for multiplicative rank at most two, and the degree ranges of Theorem 6 assuming the Wronskian bounds `(2.1)` (and unconditionally in genus `0` where `(2.1)` is verified); and verification that the five-term model of Theorem 1(3) meets every bound `(2.1)`.
-- **Scope boundary:** General algebraic-curve, jet-differential, and higher-genus geometric arguments remain outside the formalization.
-
-See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/AUDIT.md`](lean/AUDIT.md) for the complete statement map and verification details.
+Lean 4 source: https://github.com/david44hello/paper_spanning-curves-wronskian-barrier/tree/v1.23/lean (checked with `lake comparator` using `nanoda` 0.4.32). 16 of 24 checked statements are proved unconditionally (genus-0 bounds of Section 2.1 and equation 1.1, Theorem 3 part 1, Theorem 4, Theorem 6 part 1 range, Theorem 2 equality and bound with Lebl–Peters Theorem 2.4 proved in Lean, the coordinate-subspace verification of equation 2.1 for the 60-row model of Theorem 1 part 3, sharp expansions of Sections 4.1 and 5, Section 7.2 determinant bound, and Appendix E quartic step), and 8 (abstract order-array bounds for equation 1.1, Section 2.1, Theorem 3(1), Theorem 4, and Theorem 6 degree ranges) are proved from the coordinate-subspace Wronskian bounds (2.1) of Section 2.1 formalized in Lean only in genus 0, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1 beyond the coordinate-subspace verification of its five-term model, pencil covers in Theorem 2, Theorem 3(2), Lemma 4.2, Theorem 5, Theorem 6 beyond degree ranges and determinant bound, and Theorem 7 beyond Appendix E are not formalized as stated.
 
 ## How to Verify
 
+From the repository root:
+
 ```bash
-cd lean
-bash scripts/check.sh
+sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
+(cd lean && bash scripts/check.sh)
 ```
 
-## Companion Papers in This Five-Paper Series
-
-| Paper | Title | Repository | Hexagon | Zenodo (all versions) |
-| --- | --- | --- | --- | --- |
-| Paper 1 | *Conjugate Configurations Flip the Discriminant Penalty Negative and Unlock Exception-Free Extended abc* | [`david44hello/paper_conjugate-configurations-extended-abc`](https://github.com/david44hello/paper_conjugate-configurations-extended-abc) | [2612.02916](https://hexagonmath.org/2612.02916) | [doi:10.5281/zenodo.25295346](https://doi.org/10.5281/zenodo.25295346) |
-| Paper 2 | *Spanning Curves Break the Wronskian Barrier That Traps Universal Logarithmic Jets* | [`david44hello/paper_spanning-curves-wronskian-barrier`](https://github.com/david44hello/paper_spanning-curves-wronskian-barrier) | [2612.02917](https://hexagonmath.org/2612.02917) | [doi:10.5281/zenodo.25295348](https://doi.org/10.5281/zenodo.25295348) |
-| Paper 3 | *Berkovich Trees Rule Out the Extremal Wronskian Models That Survive Every Local Test* | [`david44hello/paper_berkovich-trees-wronskian-models`](https://github.com/david44hello/paper_berkovich-trees-wronskian-models) | [2612.02920](https://hexagonmath.org/2612.02920) | [doi:10.5281/zenodo.25295355](https://doi.org/10.5281/zenodo.25295355) |
-| Paper 4 | *Relative Height Laws Halve Szpiro's Generic Discriminant Slope and Unlock Asymptotic Fermat* | [`david44hello/paper_relative-szpiro-slope-asymptotic-fermat`](https://github.com/david44hello/paper_relative-szpiro-slope-asymptotic-fermat) | [2612.02922](https://hexagonmath.org/2612.02922) | [doi:10.5281/zenodo.25295362](https://doi.org/10.5281/zenodo.25295362) |
-| Paper 5 | *Six-Exponential Effective abc Scale Slashed by Ten Orders of Magnitude* | [`david44hello/paper_six-exponential-effective-abc`](https://github.com/david44hello/paper_six-exponential-effective-abc) | [2612.02923](https://hexagonmath.org/2612.02923) | [doi:10.5281/zenodo.25295367](https://doi.org/10.5281/zenodo.25295367) |
+For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
 
 ## License
 
