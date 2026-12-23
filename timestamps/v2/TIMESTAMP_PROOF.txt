@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-23 14:19:07 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 200094c3b61285f7f29259f66e20fd95354ffe994f5144c35ca196da04bae667
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-23 14:19:05 UTC (signed by DigiCert, serial 0x8EFF5B2439325BC76CAFC80331734FB3; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-23 14:19 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC (block hash 00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -23,8 +23,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 200094c3b61285f7f29259f66e20fd95354ffe994f5144c35ca196da04bae667) at 2026-12-23 14:19:05 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): spanning_curves_wronskian_barrier_v2_frozen.pdf.tsr certifies spanning_curves_wronskian_barrier_v2_frozen.pdf (SHA-256 a56ffc2f151d4c966e0b8275010deb922cca05a6d4c36d42b529e8956d612516) at 2026-12-23 14:19:05 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 200094c3b61285f7f29259f66e20fd95354ffe994f5144c35ca196da04bae667) — Pending Bitcoin confirmation — submitted 2026-12-23 14:19 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): spanning_curves_wronskian_barrier_v2_frozen.pdf.ots certifies spanning_curves_wronskian_barrier_v2_frozen.pdf (SHA-256 a56ffc2f151d4c966e0b8275010deb922cca05a6d4c36d42b529e8956d612516) — Pending Bitcoin confirmation — submitted 2026-12-23 14:19 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 200094c3b61285f7f29259f66e20fd95354ffe994f5144c35ca196da04bae667) — Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC (block 00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d).
+- OpenTimestamps (.ots): spanning_curves_wronskian_barrier_v2_frozen.pdf.ots certifies spanning_curves_wronskian_barrier_v2_frozen.pdf (SHA-256 a56ffc2f151d4c966e0b8275010deb922cca05a6d4c36d42b529e8956d612516) — Confirmed in Bitcoin block #981317 at 2026-12-23 15:06:02 UTC (block 00000000000000000000f6f691593b5877f0e4f1554dcc3bc6882e725949902d).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
